@@ -102,6 +102,21 @@ EFA's permission**, which is why CI downloads them only when the repository
 variable `INCLUDE_IMAGES` is set, and deploys only when `PUBLISH_ALLOWED` is
 set as well. `site data --no-images` builds without them.
 
+## Analytics
+
+`index.html` carries the Google Analytics 4 tag (`G-6W9SMS5BQ0`), the same
+property as www.andrewklong.com. It sits in the template, so the prerenderer
+copies it into all 302 built pages, the 404 included.
+
+Two consequences worth stating, since the rest of these docs are careful about
+what the site fetches. Every page now makes a third-party request to
+googletagmanager.com before anything else loads, on a site that otherwise
+serves only its own files. And GA4 sets cookies, while nothing here asks for
+consent first — visitors in jurisdictions that require consent for analytics
+cookies are not covered by anything the site currently does.
+
+Removing it is deleting the two script tags from `index.html`.
+
 ## Not yet built
 
 The ledger layout for accounting tablets, word-level alignment highlighting,
