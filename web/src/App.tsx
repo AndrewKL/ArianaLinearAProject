@@ -2,6 +2,7 @@ import type { PageData } from "./data/types";
 import { About } from "./pages/About";
 import { Database } from "./pages/Database";
 import { Home } from "./pages/Home";
+import { NotFound } from "./pages/NotFound";
 import { Text } from "./pages/Text";
 import { TextIndex } from "./pages/TextIndex";
 
@@ -30,6 +31,8 @@ export function App({ data }: { data: PageData }) {
           <Database data={data} />
         ) : data.route === "texts" ? (
           <TextIndex data={data} />
+        ) : data.route === "notfound" ? (
+          <NotFound />
         ) : (
           <Text data={data} />
         )}

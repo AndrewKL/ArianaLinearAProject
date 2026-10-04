@@ -67,12 +67,36 @@ export interface TextPage {
   place: Place | null;
   type: string | null;
   period: string | null;
+  /** GORILA's own dating, in its French vocabulary (MR I B); shown beside `period`, never merged. */
+  gorilaDating: string | null;
+  /** Where on the site it was found: a room or a deposit. */
+  findspot: string | null;
+  /** The hand the editors attribute it to. */
+  scribe: string | null;
+  /** The other inscribed faces of the same object. */
+  otherFaces: { object: string; faces: { id: string; slug: string | null }[] } | null;
+  /** Places where the upstream sources disagree and nothing has been decided. */
+  conflicts: Conflict[];
   refs: { gorila: string | null; museum: string | null };
   images: Image[];
   lines: { n: number; tokens: Token[] }[];
   words: Word[];
   wordLayer: "editorial" | "mechanical";
   translations: Translation[];
+}
+
+/**
+ * One unresolved disagreement between the corpus's sources. The corpus records
+ * both values and chooses neither; so does the page.
+ */
+export interface Conflict {
+  /** What is disputed, in words: "a word", "the period". */
+  about: string;
+  ours: string;
+  oursSource: string;
+  theirs: string;
+  theirsSource: string;
+  note: string | null;
 }
 
 export interface Image {
@@ -168,7 +192,18 @@ export interface TextIndexData {
   sites: { site: string | null; label: string; texts: TextListing[] }[];
 }
 
-export type PageData = HomeData | TextData | AboutData | DatabaseSummary | TextIndexData;
+/** What an unknown address gets: a way back, not a copy of the home page. */
+export interface NotFoundData {
+  route: "notfound";
+}
+
+export type PageData =
+  | HomeData
+  | TextData
+  | AboutData
+  | DatabaseSummary
+  | TextIndexData
+  | NotFoundData;
 
 /** One row of the database summary: a table and how much is in it. */
 export interface TableStat {

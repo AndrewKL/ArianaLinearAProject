@@ -5,6 +5,7 @@
 
 import type {
   BestUnderstood,
+  Conflict,
   DatabaseSummary,
   Db,
   Featured,
@@ -337,9 +338,71 @@ export function placeFor(db: Db, site: string | null): Place | null {
   };
 }
 
+const CONFLICT_FIELD: Record<string, string> = {
+  w: "a word",
+  p: "the period",
+  s: "the site",
+  id: "how the text is divided between records",
+};
+
+/** "SigLA, through our own import; references/…" -> "SigLA". The rest is the corpus's own filing. */
+const shortSource = (source: unknown) => String(source ?? "").split(/[;,]/)[0].trim() || "unrecorded";
+
+/**
+ * The upstream `conflicts` field, as the page needs it. The corpus writes
+ * "ours" and "theirs" from its own point of view; here they are just two
+ * values, each with the source that gives it.
+ */
+function conflictsFrom(json: string | null): Conflict[] {
+  if (!json) return [];
+  let items: unknown;
+  try {
+    items = JSON.parse(json);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter((c) => c && c.ours && c.theirs)
+    .map((c) => ({
+      about: CONFLICT_FIELD[c.field] ?? "a field",
+      ours: String(c.ours),
+      oursSource: shortSource(c.our_source),
+      theirs: String(c.theirs),
+      theirsSource: shortSource(c.their_source),
+      note: c.note ? String(c.note) : null,
+    }));
+}
+
+/**
+ * The other faces of one object, linked where they have a page of their own.
+ * The corpus sometimes also keeps a record for the object itself (HT 117
+ * beside HT 117a and HT 117b); that is not a face, so it is left out.
+ */
+function otherFacesFor(db: Db, id: string, object: string | null): TextPage["otherFaces"] {
+  if (!object) return null;
+  const faces = db.all<{ id: string; slug: string; signs: number }>(
+    `SELECT i.id, i.slug,
+            (SELECT coalesce(sum(n_signs), 0) FROM runs WHERE inscription_id = i.id) signs
+       FROM inscriptions i
+      WHERE i.parent_object = ? AND i.id <> ? AND i.id <> i.parent_object
+      ORDER BY i.id`,
+    [object, id]
+  );
+  if (faces.length === 0) return null;
+  return {
+    object,
+    faces: faces.map((f) => ({
+      id: f.id,
+      slug: Number(f.signs) >= TEXT_PAGE_MIN_SIGNS ? f.slug : null,
+    })),
+  };
+}
+
 export function getTextPage(db: Db, slug: string): TextPage | null {
   const row = db.all<Record<string, any>>(
-    `SELECT id, slug, site, type, period, gorila_ref, museum_inventory, unicode_text, translit_text
+    `SELECT id, slug, site, type, period, gorila_dating, findspot, scribe, parent_object,
+            conflicts, gorila_ref, museum_inventory, unicode_text, translit_text
        FROM inscriptions WHERE slug = ?`,
     [slug]
   )[0];
@@ -351,7 +414,13 @@ export function getTextPage(db: Db, slug: string): TextPage | null {
     site: row.site,
     place: placeFor(db, row.site),
     type: row.type,
-    period: row.period,
+    // The corpus writes 'unknown' where it has no period; that is an absence, not a value.
+    period: row.period && row.period !== "unknown" ? row.period : null,
+    gorilaDating: row.gorila_dating || null,
+    findspot: row.findspot || null,
+    scribe: row.scribe || null,
+    otherFaces: otherFacesFor(db, row.id, row.parent_object),
+    conflicts: conflictsFrom(row.conflicts),
     refs: { gorila: row.gorila_ref, museum: row.museum_inventory },
     images: imagesFor(db, row.id),
     lines: row.unicode_text ? tokenize(row.unicode_text, signIndex(db)) : [],

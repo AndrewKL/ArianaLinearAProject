@@ -49,6 +49,52 @@ function write(route, html) {
   writeFileSync(out, html);
 }
 
+// Canonical links, link previews and the sitemap need absolute URLs, and
+// nothing else in the build knows the host: BASE is only the path.
+// SITE_ORIGIN overrides it for another domain.
+const ORIGIN = (process.env.SITE_ORIGIN ?? "https://www.andrewklong.com").replace(/\/$/, "");
+const BASE = process.env.BASE ?? "/";
+
+/**
+ * Per-page <head>: what a search result and a link preview are made from.
+ * `route` is null for the not-found page, which has no address of its own
+ * and must stay out of the index.
+ */
+function head(data, route) {
+  const title = server.title(data);
+  const description = server.description(data);
+  const image = server.previewImage(data);
+  const meta = (attr, name, content) => `<meta ${attr}="${name}" content="${escapeHtml(content)}" />`;
+  const tags = [meta("name", "description", description)];
+  if (route === null) {
+    tags.push(meta("name", "robots", "noindex"));
+  } else {
+    const url = ORIGIN + BASE + route.slice(1);
+    tags.push(
+      `<link rel="canonical" href="${escapeHtml(url)}" />`,
+      meta("property", "og:site_name", "The Ariana Project"),
+      meta("property", "og:type", data.route === "home" ? "website" : "article"),
+      meta("property", "og:title", title),
+      meta("property", "og:description", description),
+      meta("property", "og:url", url)
+    );
+    if (image) tags.push(meta("property", "og:image", `${ORIGIN}${BASE}img/${image}`));
+    tags.push(meta("name", "twitter:card", image ? "summary_large_image" : "summary"));
+  }
+  return tags.join("\n    ");
+}
+
+function page(data, route) {
+  return template
+    .replace("<!--app-title-->", escapeHtml(server.title(data)))
+    .replace("<!--app-head-->", head(data, route))
+    .replace("<!--app-html-->", server.render(data))
+    .replace(
+      "<!--app-data-->",
+      `<script>window.__PAGE__=${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`
+    );
+}
+
 let count = 0;
 const written = [];
 // The about page is prose, authored once in docs/ and rendered here so the
@@ -68,22 +114,11 @@ for (const route of routes()) {
   }
   // The home page states the download size; measure the file that ships.
   if (data.route === "home" && existsSync(DB + ".gz")) data.databaseBytes = statSync(DB + ".gz").size;
-  const html = template
-    .replace("<!--app-title-->", escapeHtml(server.title(data)))
-    .replace("<!--app-html-->", server.render(data))
-    .replace(
-      "<!--app-data-->",
-      `<script>window.__PAGE__=${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`
-    );
-  write(route, html);
+  write(route, page(data, route));
   written.push(route);
   count += 1;
 }
 
-// A sitemap needs absolute URLs, and nothing else in the build knows the
-// host: BASE is only the path. SITE_ORIGIN overrides it for another domain.
-const ORIGIN = (process.env.SITE_ORIGIN ?? "https://www.andrewklong.com").replace(/\/$/, "");
-const BASE = process.env.BASE ?? "/";
 writeFileSync(
   join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
@@ -92,8 +127,10 @@ writeFileSync(
     `</urlset>\n`
 );
 
-// A cold visit to an unknown path should still land somewhere useful.
-writeFileSync(join(DIST, "404.html"), readFileSync(join(DIST, "index.html"), "utf8"));
+// Pages serves 404.html for any unknown path. It is its own page, with links
+// back in, so a mistyped address is not answered with the home page under the
+// home page's title.
+writeFileSync(join(DIST, "404.html"), page({ route: "notfound" }, null));
 // Pages would otherwise run the output through Jekyll and drop files starting with _.
 writeFileSync(join(DIST, ".nojekyll"), "");
 

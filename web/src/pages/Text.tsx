@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { WordReport } from "../data/explore";
-import type { Image, Place, Reading, TextData, Token, Word } from "../data/types";
+import type { Conflict, Image, Place, Reading, TextData, Token, Word } from "../data/types";
 
 const CONFIDENCE_BARS: Record<Reading["confidence"], string> = {
   established: "▰▰▰▰",
@@ -316,20 +316,73 @@ function Findspot({ place, fallback }: { place: Place | null; fallback: string |
   );
 }
 
+/**
+ * Where the corpus's sources disagree and nobody has decided. Both values are
+ * shown, each with the source that gives it. The page picks neither: on a
+ * disputed sign the transliteration above follows one of them, and the reader
+ * should know which words that touches.
+ */
+function Conflicts({ conflicts }: { conflicts: Conflict[] }) {
+  if (conflicts.length === 0) return null;
+  return (
+    <section className="conflicts">
+      <h2>Where the sources disagree</h2>
+      <p className="layer-note">
+        Recorded by the corpus as unresolved. Neither value is chosen here.
+      </p>
+      <ul>
+        {conflicts.map((c, i) => (
+          <li key={i}>
+            <p>
+              On {c.about}: <b>{c.ours}</b> <span className="attribution">({c.oursSource})</span>{" "}
+              or <b>{c.theirs}</b> <span className="attribution">({c.theirsSource})</span>.
+            </p>
+            {c.note && <p className="rests-on">{c.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Text({ data }: { data: TextData }) {
   const t = data.text;
+  const base = import.meta.env.BASE_URL;
   const refs = [t.refs.gorila && `GORILA ${t.refs.gorila}`, t.refs.museum].filter(Boolean);
-  const object = [t.type?.replace("_", " "), t.period].filter(Boolean) as string[];
+  // Two datings in two vocabularies (LM IB, MR I B). Both are shown with
+  // whose they are; mapping one onto the other would be choosing.
+  const dating =
+    t.period && t.gorilaDating
+      ? `${t.period} (GORILA: ${t.gorilaDating})`
+      : t.period ?? (t.gorilaDating ? `GORILA dating ${t.gorilaDating}` : null);
+  const object = [
+    t.type?.replace(/_/g, " "),
+    dating,
+    t.scribe && `hand: ${t.scribe}`,
+  ].filter(Boolean) as string[];
   return (
     <article>
       <h1>{t.id}</h1>
       <p className="meta">
         <Findspot place={t.place} fallback={t.site} />
+        {t.findspot && <> — found in {t.findspot}</>}
       </p>
       {(object.length > 0 || refs.length > 0) && (
         <p className="meta">
           {object.join(" · ")}
           {refs.length > 0 && <span className="refs"> — {refs.join(" · ")}</span>}
+        </p>
+      )}
+
+      {t.otherFaces && (
+        <p className="meta">
+          {t.otherFaces.faces.length === 1 ? "Other face" : "Other faces"} of {t.otherFaces.object}:{" "}
+          {t.otherFaces.faces.map((face, i) => (
+            <span key={face.id}>
+              {i > 0 && " · "}
+              {face.slug ? <a href={`${base}texts/${face.slug}/`}>{face.id}</a> : face.id}
+            </span>
+          ))}
         </p>
       )}
 
@@ -362,6 +415,8 @@ export function Text({ data }: { data: TextData }) {
           ))}
         </ol>
       </section>
+
+      <Conflicts conflicts={t.conflicts} />
 
       {t.translations.length > 0 && (
         <section>

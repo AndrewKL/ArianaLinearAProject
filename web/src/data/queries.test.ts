@@ -95,6 +95,31 @@ test("the best-understood tablet is found, not named", { skip: !haveDb }, () => 
   for (const g of best.glossed) assert.equal(g.reading.scope, "exact", g.form);
 });
 
+test("a text page carries what the corpus records about the object", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const page = getTextPage(db, "ht-117a");
+  assert.ok(page);
+  assert.equal(page.findspot, "Casa Room 9");
+  assert.equal(page.scribe, "HT Scribe 9");
+  // Both datings, each in its own vocabulary; neither replaces the other.
+  assert.equal(page.period, "LM IB");
+  assert.equal(page.gorilaDating, "MR I B");
+  assert.equal(page.otherFaces?.object, "HT 117");
+  assert.ok(page.otherFaces.faces.some((f) => f.id === "HT 117b"));
+  // An unresolved disagreement shows both values and names both sources.
+  assert.equal(page.conflicts.length, 1);
+  assert.deepEqual(
+    [page.conflicts[0].ours, page.conflicts[0].theirs],
+    ["te-*56-re", "te-ja-re"]
+  );
+  assert.equal(page.conflicts[0].oursSource, "SigLA");
+  assert.equal(page.conflicts[0].theirsSource, "lineara.xyz");
+
+  // 'unknown' is the corpus's word for no period; it is not shown as one.
+  assert.equal(getTextPage(db, "kn-zf-13")?.period, null);
+  assert.equal(getTextPage(db, "io-za-2")?.conflicts.length, 0);
+});
+
 test("the database summary counts itself rather than being told", { skip: !haveDb }, () => {
   const db = openDatabase(DB);
   const s = getDatabaseSummary(db);

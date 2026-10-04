@@ -35,6 +35,8 @@ const failures = [];
 const files = htmlFiles(DIST);
 // Internal pages each page links to, to find pages nothing links to.
 const linkedFrom = new Map();
+// description -> the pages that carry it; each page should have its own.
+const descriptions = new Map();
 
 for (const file of files) {
   const html = readFileSync(file, "utf8");
@@ -46,6 +48,16 @@ for (const file of files) {
   }
 
   if (!/<title>[^<]+<\/title>/.test(html)) failures.push(`${name}: empty <title>`);
+
+  // A search result and a link preview are built from these. The template
+  // placeholder surviving means the page was never given its own.
+  const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+  if (!description) failures.push(`${name}: no description`);
+  else descriptions.set(description, [...(descriptions.get(description) ?? []), name]);
+  if (html.includes("<!--app-")) failures.push(`${name}: an unfilled template placeholder`);
+  if (name !== "404.html" && !/<link rel="canonical" href="https?:\/\/[^"]+"/.test(html)) {
+    failures.push(`${name}: no canonical URL`);
+  }
 
   // Linear A characters must sit in an aria-hidden glyph span, with a
   // transliteration cell alongside.
@@ -96,6 +108,10 @@ for (const file of files) {
   const page = file.slice(DIST.length + 1).replace(/\/?index\.html$/, "");
   if (page === "" || page === "404.html") continue;
   if (!linkedFrom.has(page)) failures.push(`${page}/: no other page links to it`);
+}
+
+for (const [, pages] of descriptions) {
+  if (pages.length > 1) failures.push(`${pages.length} pages share one description: ${pages.slice(0, 3).join(", ")}`);
 }
 
 for (const asset of ["sitemap.xml", "data/web.db.gz", "fonts/NotoSansLinearA-Regular.ttf", ".nojekyll", "404.html"]) {

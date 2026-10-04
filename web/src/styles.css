@@ -684,3 +684,20 @@ button.linkish {
 .best-understood .word-form {
   min-width: 11ch;
 }
+
+/* Unresolved disagreements between sources: two values, neither preferred. */
+.conflicts ul {
+  list-style: none;
+  padding: 0;
+}
+.conflicts li {
+  padding: 0.5rem 0 0.5rem 1rem;
+  border-left: 3px solid var(--rule);
+  margin-bottom: 0.75rem;
+}
+.conflicts li p {
+  margin: 0;
+}
+.conflicts .rests-on {
+  margin-top: 0.3rem;
+}
