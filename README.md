@@ -216,7 +216,7 @@ any form that occurs nowhere in the corpus.
 It rates the claim, not the source. A peer-reviewed paper can still make a
 speculative claim.
 
-The two seed files:
+The seed files include:
 - `readings/conventional.json`: the contextual interpretations that most
   discussions start from, such as KU-RO "total" and the libation-formula
   elements. Each has a `basis` you can check in the database. It is a
@@ -224,6 +224,9 @@ The two seed files:
 - `readings/schumann-2026.json`: the ten glosses from the IO Za 2 preprint,
   as reported by Arkeonews. All are marked speculative, and the source is
   marked not peer-reviewed.
+- `readings/salgarella-2025.json`: Salgarella's analysis of the libation
+  formula as verb, dedicant and object, from a peer-reviewed book. The glosses
+  are still marked speculative: the rating is of the claim, not the source.
 
 ## Data sources and licences
 

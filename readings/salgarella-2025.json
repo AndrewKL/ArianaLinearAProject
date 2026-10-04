@@ -1,0 +1,90 @@
+{
+  "source": {
+    "id": "salgarella-2025",
+    "author": "Ester Salgarella",
+    "year": 2025,
+    "date": "2025-08-21",
+    "title": "Writing in Bronze Age Crete: 'Minoan' Linear A (Cambridge Elements: Writing in the Ancient World)",
+    "url": "https://doi.org/10.1017/9781009520041",
+    "label": "Salgarella 2025",
+    "kind": "book",
+    "peer_reviewed": true,
+    "reported_by": "Andrew, from his own copy",
+    "notes": "Cambridge University Press. Table 6 (p. 46), 'Libation formula on IO Za 2', with n. 74, analyses the formula as verb + subject (the dedicant) + object + subordinate clause; the same page gives the shorter version on PS Za 2. The author is co-creator of SigLA, one of this corpus's upstream sources. The glosses are tentative structural interpretations and are rated speculative for that reason: peer review rates the book, not each claim. They are encoded from Andrew's notes on the table, not from the page itself, and n. 74 has not been checked -- it may credit the analysis to an earlier scholar. Check both against the book before citing."
+  },
+  "readings": [
+    {
+      "form": "a-ta-i-*301-wa-ja",
+      "gloss": "gives",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "IO Za 2",
+      "basis": "Main verb of the libation formula (Table 6, p. 46). The first three elements -- verb, dedicant, object -- occur in every version of the formula.",
+      "notes": "Role: main verb."
+    },
+    {
+      "form": "ja-di-ki-tu",
+      "gloss": "(the dedicant's name)",
+      "kind": "anthroponym",
+      "confidence": "speculative",
+      "proposed_on": "IO Za 2",
+      "basis": "Stands in the subject slot of the formula (Table 6, p. 46), where the shorter version on PS Za 2 has a different word.",
+      "notes": "Role: subject. Contradicts the reading as the place name Dikte."
+    },
+    {
+      "form": "ja-sa-sa-ra-me",
+      "gloss": "(an) offering",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "IO Za 2",
+      "basis": "Stands in the direct-object slot of the formula (Table 6, p. 46), and is kept in the shorter version on PS Za 2.",
+      "notes": "Role: direct object. Contradicts the reading as a divine name."
+    },
+    {
+      "form": "u-na-ka-na-si",
+      "gloss": "requesting",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "IO Za 2",
+      "basis": "Part of the subordinate clause that follows the object (Table 6, p. 46).",
+      "notes": "Role: subordinate clause."
+    },
+    {
+      "form": "i-pi-na-ma",
+      "gloss": "(a) favour",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "IO Za 2",
+      "basis": "Part of the subordinate clause that follows the object (Table 6, p. 46).",
+      "notes": "Role: subordinate clause."
+    },
+    {
+      "form": "si-ru-te",
+      "gloss": "from (a deity)",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "IO Za 2",
+      "basis": "Part of the subordinate clause that follows the object (Table 6, p. 46).",
+      "notes": "Role: subordinate clause."
+    },
+    {
+      "form": "ta-na-i-*301-ti",
+      "gloss": "gives",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "PS Za 2",
+      "basis": "Verb of the shorter formula on PS Za 2 (p. 46), which keeps the same structure with a different dedicant.",
+      "notes": "Role: main verb. Treated as a variant of a-ta-i-*301-wa-ja."
+    },
+    {
+      "form": "ja-ti",
+      "source_form": "I-JA-TI",
+      "gloss": "(the dedicant's name)",
+      "kind": "anthroponym",
+      "confidence": "speculative",
+      "proposed_on": "PS Za 2",
+      "basis": "Stands in the subject slot of the shorter formula on PS Za 2 (p. 46).",
+      "notes": "Role: subject. Salgarella reads the name as i-ja-ti. This corpus has ja-ti on PS Za 2, with a damaged and unread stretch before it where her i- would stand, so the reading is attached to ja-ti, the part the two agree on. Where ja-ti falls inside a longer word on another text (IO Za 7, LA Zb 1 bis), that is not evidence for this reading."
+    }
+  ]
+}

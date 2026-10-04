@@ -14,7 +14,7 @@ every build and is the one to trust if they drift.
 | lineara.xyz images | facsimile drawings and photographs | **downloaded**, pinned | © École Française d'Athènes |
 | Wikidata | findspot coordinates, Wikipedia titles | **queried once**, kept as `data/sites.csv` | CC0 |
 | Noto Sans Linear A | the font | **downloaded** | SIL OFL 1.1 |
-| Readings files | 31 proposed meanings | **hand-encoded** from the literature | ours, citing others |
+| Readings files | 39 proposed meanings | **hand-encoded** from the literature | ours, citing others |
 | Di Mino grammar PDF | one claim tested (`*301`) | **supplied by Andrew**, in the repo root | not recorded |
 | Younger's lexicon | the standard free reference | **unreachable** | n/a |
 | GORILA, RILA, SigLA site | the primary publications | **not obtainable** | copyright / CC BY-NC-SA |
@@ -77,16 +77,17 @@ Noto Sans Linear A 2.000, taken from the lineara.xyz repository. See
 
 ## Encoded by hand
 
-The four files in `readings/` are **compiled for this repository from the
-literature; none of them is a download.** Together they give 31 readings that
-attach 36 forms. That covers 35 of the corpus's 1,101 distinct forms (3.2%)
-and 130 of 1,740 word instances (7.5%).
+The five files in `readings/` are **compiled for this repository from the
+literature; none of them is a download.** Together they give 39 readings that
+attach 44 forms. That covers 39 of the corpus's 1,101 distinct forms (3.5%)
+and 134 of 1,740 word instances (7.7%).
 
 | File | Basis | Fetched from |
 |---|---|---|
 | `conventional.json` | interpretations most discussions start from | none; see Younger below |
 | `linear-b-names.json` | Linear A words spelled like names on the Knossos tablets | none |
 | `ht-31-vessels.json` | the layout of tablet HT 31, checked against this database | none |
+| `salgarella-2025.json` | Salgarella's analysis of the libation formula (CUP 2025, Table 6, p. 46), the one peer-reviewed source | none; encoded from Andrew's notes on his own copy. **Footnote 74 is unchecked** |
 | `schumann-2026.json` | Schümann's preprint on IO Za 2 (Zenodo, CC BY 4.0) | Zenodo metadata page and an Arkeonews report; **the preprint itself was not read in full** |
 
 ## Supplied by Andrew
