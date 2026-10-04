@@ -12,32 +12,32 @@ Cost: **S** is an hour or two, **M** is a day or two, **L** is a week or more.
 
 ## Summary
 
-| # | Improvement | Cost | Source |
-|---|---|---|---|
-| 1 | Add numeral signs up into one number | S | found in review |
-| 2 | A `/texts/` index and a sitemap: 290 of 298 text pages have no inbound link | S | found in review |
-| 3 | Import Salgarella 2025, the first peer-reviewed source | S | ideas doc 3b |
-| 4 | Show each reading's `basis` and `notes` | S | found in review |
-| 5 | Give pages to faces with 2–4 signs (adds the Arkalochori axes) | S | both |
-| 6 | Per-page description, canonical URL and link-preview tags | S | found in review |
-| 7 | Show the fields the database already has: findspot, scribe, other faces, conflicts | S | both |
-| 8 | Home page: HT 31 panel, fix the libation list, drop the hardcoded size | S | both |
-| 9 | Run the web unit tests in CI | S | found in review |
-| 10 | Bring the docs back in line with what is deployed; settle the rights questions | S | found in review |
-| 11 | Glossary and per-word pages, then English lookup | M | ideas doc |
-| 12 | Famous-texts index driven by a `featured` list | M | ideas doc |
-| 13 | Markdown explainer pages (Phaistos Disc first) | M | ideas doc |
-| 14 | KU-RO arithmetic check and the ledger layout | M | both |
-| 15 | Global search | M | both |
-| 16 | Map of findspots, with Linear A outside Crete | M | ideas doc |
-| 17 | Sign chart and per-sign pages | M | both |
-| 18 | Coverage that counts logograms and numerals | M | ideas doc |
-| 19 | Accessibility and loading | M | found in review |
-| 20 | Mavro Spilio ring flagship | L | ideas doc |
-| 21 | Segmentation layers and layout fields in the schema | L | ideas doc |
-| 22 | Sceptre, MARG and the other data gaps | L | ideas doc |
-| 23 | Phrasebook | L | ideas doc |
-| 24 | Hypothesis testing and decipherment experiments | L | ideas doc |
+| # | Improvement | Cost | Source | Complete |
+|---|---|---|---|---|
+| 1 | Add numeral signs up into one number | S | found in review | yes |
+| 2 | A `/texts/` index and a sitemap: 290 of 298 text pages have no inbound link | S | found in review | yes |
+| 3 | Import Salgarella 2025, the first peer-reviewed source | S | ideas doc 3b | yes |
+| 4 | Show each reading's `basis` and `notes` | S | found in review | no |
+| 5 | Give pages to faces with 2–4 signs (adds the Arkalochori axes) | S | both | no |
+| 6 | Per-page description, canonical URL and link-preview tags | S | found in review | no |
+| 7 | Show the fields the database already has: findspot, scribe, other faces, conflicts | S | both | no |
+| 8 | Home page: HT 31 panel, fix the libation list, drop the hardcoded size | S | both | yes |
+| 9 | Run the web unit tests in CI | S | found in review | no |
+| 10 | Bring the docs back in line with what is deployed; settle the rights questions | S | found in review | no |
+| 11 | Glossary and per-word pages, then English lookup | M | ideas doc | no |
+| 12 | Famous-texts index driven by a `featured` list | M | ideas doc | no |
+| 13 | Markdown explainer pages (Phaistos Disc first) | M | ideas doc | no |
+| 14 | KU-RO arithmetic check and the ledger layout | M | both | no |
+| 15 | Global search | M | both | no |
+| 16 | Map of findspots, with Linear A outside Crete | M | ideas doc | no |
+| 17 | Sign chart and per-sign pages | M | both | no |
+| 18 | Coverage that counts logograms and numerals | M | ideas doc | no |
+| 19 | Accessibility and loading | M | found in review | no |
+| 20 | Mavro Spilio ring flagship | L | ideas doc | no |
+| 21 | Segmentation layers and layout fields in the schema | L | ideas doc | no |
+| 22 | Sceptre, MARG and the other data gaps | L | ideas doc | no |
+| 23 | Phrasebook | L | ideas doc | no |
+| 24 | Hypothesis testing and decipherment experiments | L | ideas doc | no |
 
 ## Tier 1: low cost, high impact
 
