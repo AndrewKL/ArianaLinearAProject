@@ -293,6 +293,53 @@ class AbsentImageCacheTest(unittest.TestCase):
             images._download, images.wanted = original_download, original_wanted
 
 
+class FeaturedTest(unittest.TestCase):
+    HEADER = "id,title,blurb\n"
+
+    def setUp(self):
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.executescript(builder.SCHEMA)
+        self.conn.execute("INSERT INTO inscriptions (id, unicode_text) VALUES ('IO Za 2', 'x')")
+        self.conn.execute("INSERT INTO inscriptions (id, unicode_text) VALUES ('HT 13', 'y')")
+        self.conn.execute("INSERT INTO inscriptions (id) VALUES ('KN Blank')")
+        self.dir = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def load(self, body):
+        path = Path(self.dir.name, "featured.csv")
+        path.write_text(self.HEADER + body, encoding="utf-8")
+        return builder.load_featured(self.conn, path, warn=lambda _m: None)
+
+    def test_keeps_the_order_of_the_file(self):
+        n = self.load('# a comment\nHT 13,A tablet,"Adds up, to 130."\nIO Za 2,A table,Formula.\n')
+        self.assertEqual(n, 2)
+        self.assertEqual(
+            self.conn.execute("SELECT inscription_id, title, blurb FROM featured ORDER BY sort").fetchall(),
+            [("HT 13", "A tablet", "Adds up, to 130."), ("IO Za 2", "A table", "Formula.")])
+
+    def test_rejects_an_unknown_id(self):
+        with self.assertRaises(SystemExit):
+            self.load("IO Za 99,A table,Formula.\n")
+
+    def test_rejects_a_face_with_no_text(self):
+        with self.assertRaises(SystemExit):
+            self.load("KN Blank,A blank,Nothing on it.\n")
+
+    def test_rejects_a_repeat(self):
+        with self.assertRaises(SystemExit):
+            self.load("HT 13,A tablet,One.\nHT 13,A tablet,Two.\n")
+
+    def test_rejects_a_missing_blurb(self):
+        with self.assertRaises(SystemExit):
+            self.load("HT 13,A tablet,\n")
+
+    def test_a_missing_file_is_not_fatal(self):
+        self.assertEqual(builder.load_featured(
+            self.conn, Path(self.dir.name, "none.csv"), warn=lambda _m: None), 0)
+
+
 @unittest.skipUnless(builder.DB_PATH.exists(), "run `python3 -m lineara build` first")
 class CorpusTest(unittest.TestCase):
     """Checks against the built database."""

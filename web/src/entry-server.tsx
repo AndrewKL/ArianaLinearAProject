@@ -2,15 +2,19 @@ import { renderToString } from "react-dom/server";
 import { App } from "./App";
 import {
   bestUnderstoodTablet,
+  famousTexts,
   featuredTexts,
   getDatabaseSummary,
   getStats,
   getTextIndex,
   getTextPage,
   headlineTranslation,
+  wordSlugs,
 } from "./data/queries";
+import { getGlossary, getWordPage } from "./data/words";
 import type { Db, PageData, TextPage } from "./data/types";
 
+export { wordSlugs };
 export { featuredTexts, getDatabaseSummary, getStats, getTextIndex, getTextPage, headlineTranslation };
 
 /** Route -> the data that route needs. The browser gets the same object. */
@@ -22,12 +26,16 @@ export function pageData(db: Db, route: string): PageData | null {
       databaseBytes: null, // the prerender step knows the file; this module does not
       headline: headlineTranslation(db),
       bestUnderstood: bestUnderstoodTablet(db),
+      famous: famousTexts(db),
       featured: featuredTexts(db),
     };
   }
   if (route === "/about/") return null; // built by aboutData; it needs no database
   if (route === "/database/") return getDatabaseSummary(db);
   if (route === "/texts/") return getTextIndex(db);
+  if (route === "/words/") return getGlossary(db);
+  const word = /^\/words\/([^/]+)\/$/.exec(route);
+  if (word) return getWordPage(db, word[1]);
   const match = /^\/texts\/([^/]+)\/$/.exec(route);
   if (match) {
     const text = getTextPage(db, match[1]);
@@ -52,6 +60,8 @@ export function title(data: PageData): string {
   if (data.route === "database") return "What is in the database — The Ariana Project";
   if (data.route === "texts") return "All texts — The Ariana Project";
   if (data.route === "notfound") return "Page not found — The Ariana Project";
+  if (data.route === "words") return "Words and proposed meanings — The Ariana Project";
+  if (data.route === "word") return `${data.word.form} — The Ariana Project`;
   return `${data.text.id} — The Ariana Project`;
 }
 
@@ -87,6 +97,19 @@ export function description(data: PageData): string {
     return `All ${data.total.toLocaleString("en")} Linear A texts long enough to read, grouped by findspot, each transliterated sign by sign with the meanings proposed for its words.`;
   }
   if (data.route === "notfound") return "There is no page at this address.";
+  if (data.route === "words") {
+    return `A glossary of Linear A: the ${data.glossed.length} words anyone has proposed a meaning for, each with its source and how firmly it is held, and an index of ${data.all.length.toLocaleString("en")} words. Linear A is undeciphered.`;
+  }
+  if (data.route === "word") {
+    const w = data.word;
+    const places = w.exact.length + w.inside.length;
+    const own = w.readings.filter((r) => r.scope === "exact");
+    const meaning =
+      own.length === 0
+        ? "No meaning has been proposed for it."
+        : `Proposed: ${own.map((r) => `"${r.gloss}" (${r.sourceLabel}, ${r.confidence.replace("-", " ")})`).join("; ")}.`;
+    return `${w.form}, a Linear A word found on ${places} ${places === 1 ? "text" : "texts"}. ${meaning} Linear A is undeciphered.`;
+  }
   const t = data.text;
   const object = t.type ? t.type.replace(/_/g, " ") : "object";
   const from = t.place?.label ?? t.site;

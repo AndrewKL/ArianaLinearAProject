@@ -12,6 +12,7 @@ ROOT = upstream.ROOT
 DB_PATH = ROOT / "lineara.db"
 READINGS_DIR = ROOT / "readings"
 SITES_CSV = ROOT / "data" / "sites.csv"
+FEATURED_CSV = ROOT / "data" / "featured.csv"
 
 CONFIDENCE = ("established", "widely-accepted", "debated", "speculative")
 # What a site's point marks: the excavated site, the settlement it lies in, or
@@ -60,6 +61,15 @@ CREATE TABLE sites (
     wikidata TEXT,                -- the Q-id the position was taken from
     wikipedia TEXT,               -- English Wikipedia article title, where there is one
     note TEXT
+);
+
+-- The texts the website leads with, curated here: see data/featured.csv.
+-- A choice about presentation, never a claim about the text.
+CREATE TABLE featured (
+    inscription_id TEXT PRIMARY KEY REFERENCES inscriptions(id),
+    sort INTEGER,                 -- order in the file
+    title TEXT,                   -- the name the object goes by
+    blurb TEXT                    -- what it is and why it is worth reading
 );
 
 -- Editorial word divisions, as the upstream source gives them.
@@ -243,6 +253,40 @@ def load_sites(conn, path=SITES_CSV, warn=print):
     return n
 
 
+def load_featured(conn, path=FEATURED_CSV, warn=print):
+    """Load the curated list of texts the website leads with.
+
+    data/featured.csv names faces by their corpus id, in the order they are to
+    be shown, each with a title and a blurb. A face listed here gets a page
+    even when it is shorter than the usual cut-off, so it has to have text:
+    an id the corpus does not know, a face with nothing on it, a repeated id
+    or a missing title or blurb stops the build.
+    """
+    if not Path(path).exists():
+        warn("no featured list at %s; the site will have none" % path)
+        return 0
+    with_text = {row[0]: bool(row[1]) for row in conn.execute(
+        "SELECT id, unicode_text FROM inscriptions")}
+    seen = set()
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            iid = (row.get("id") or "").strip()
+            if not iid or iid.startswith("#"):
+                continue
+            title, blurb = (row.get("title") or "").strip(), (row.get("blurb") or "").strip()
+            if iid not in with_text:
+                raise SystemExit("%s: %r is not an inscription id" % (path, iid))
+            if not with_text[iid]:
+                raise SystemExit("%s: %r has no text to show" % (path, iid))
+            if iid in seen:
+                raise SystemExit("%s: %r is listed twice" % (path, iid))
+            if not title or not blurb:
+                raise SystemExit("%s: %r needs both a title and a blurb" % (path, iid))
+            conn.execute("INSERT INTO featured VALUES (?,?,?,?)", (iid, len(seen), title, blurb))
+            seen.add(iid)
+    return len(seen)
+
+
 def load_readings(conn, signs, readings_dir=READINGS_DIR, warn=print):
     known_ids = {row[0] for row in conn.execute("SELECT id FROM inscriptions")}
     attested = {row[0] for row in conn.execute("SELECT DISTINCT key FROM attestations")}
@@ -320,6 +364,7 @@ def build(db_path=DB_PATH, log=print):
         ])
         load_corpus(conn, corpus, signs)
         load_sites(conn, warn=log)
+        load_featured(conn, warn=log)
         n = load_readings(conn, signs, warn=log)
         conn.commit()
     finally:

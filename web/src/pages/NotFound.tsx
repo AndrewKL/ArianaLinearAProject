@@ -11,7 +11,7 @@ export function NotFound() {
       <p className="lede">There is no page at this address.</p>
       <p>
         A text that has a page is listed under <a href={`${base}texts/`}>All texts</a>, by
-        findspot. Faces with only a sign or two have no page of their own.
+        findspot. Faces with a single sign, or none, have no page of their own.
       </p>
       <p>
         <a href={base}>Back to the start</a>

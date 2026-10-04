@@ -114,6 +114,13 @@ for (const [, pages] of descriptions) {
   if (pages.length > 1) failures.push(`${pages.length} pages share one description: ${pages.slice(0, 3).join(", ")}`);
 }
 
+// The evidence behind a reading has to reach the page. IO Za 2 carries
+// readings from every source, each of which gives a basis or a note.
+const evidence = join(DIST, "texts", "io-za-2", "index.html");
+if (existsSync(evidence) && !readFileSync(evidence, "utf8").includes("<summary>What this rests on</summary>")) {
+  failures.push("texts/io-za-2/: readings are shown without what they rest on");
+}
+
 for (const asset of ["sitemap.xml", "data/web.db.gz", "fonts/NotoSansLinearA-Regular.ttf", ".nojekyll", "404.html"]) {
   if (!existsSync(join(DIST, asset))) failures.push(`missing ${asset}`);
 }

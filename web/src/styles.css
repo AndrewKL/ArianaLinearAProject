@@ -701,3 +701,101 @@ button.linkish {
 .conflicts .rests-on {
   margin-top: 0.3rem;
 }
+
+/* The curated texts on the home page: a name, where it is from, and why. */
+.famous {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.25rem 2rem;
+}
+.famous li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.famous a {
+  font-weight: 600;
+}
+.famous .site {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.famous p {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* --- words: the glossary, its lookup box, and one word's page --- */
+.lookup {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.lookup label {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.lookup input {
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  max-width: 28rem;
+}
+.glossary a.form {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+.word-index {
+  list-style: none;
+  padding: 0;
+  columns: 11rem;
+  column-gap: 1.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+.word-index li {
+  break-inside: avoid;
+  padding: 0.1rem 0;
+}
+.word-page h1 .word-glyphs {
+  font-size: 2rem;
+}
+.word-page h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.reading-detail {
+  flex-basis: 100%;
+  margin: 0.1rem 0 0.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.reading-detail p {
+  margin: 0.2rem 0;
+}
+details.reading-detail summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--accent);
+}
+details.reading-detail[open] summary {
+  margin-bottom: 0.2rem;
+}
+details.reading-detail:not([open]) {
+  margin: 0;
+  padding-left: 0;
+  border-left: 0;
+  font-size: 0.8rem;
+}

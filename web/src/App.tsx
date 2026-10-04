@@ -5,6 +5,7 @@ import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { Text } from "./pages/Text";
 import { TextIndex } from "./pages/TextIndex";
+import { Glossary, WordPage } from "./pages/Words";
 
 export function App({ data }: { data: PageData }) {
   return (
@@ -14,6 +15,9 @@ export function App({ data }: { data: PageData }) {
         <span className="masthead-note">undeciphered · readings are proposals, not translations</span>
         <a className="masthead-link" href={`${import.meta.env.BASE_URL}texts/`}>
           All texts
+        </a>
+        <a className="masthead-link near" href={`${import.meta.env.BASE_URL}words/`}>
+          Words
         </a>
         <a className="masthead-link near" href={`${import.meta.env.BASE_URL}about/`}>
           Who were the Minoans?
@@ -31,6 +35,10 @@ export function App({ data }: { data: PageData }) {
           <Database data={data} />
         ) : data.route === "texts" ? (
           <TextIndex data={data} />
+        ) : data.route === "words" ? (
+          <Glossary data={data} />
+        ) : data.route === "word" ? (
+          <WordPage data={data} />
         ) : data.route === "notfound" ? (
           <NotFound />
         ) : (

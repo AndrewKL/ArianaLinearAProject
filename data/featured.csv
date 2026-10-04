@@ -1,0 +1,18 @@
+id,title,blurb
+# The texts the home page leads with, in this order. One row per inscribed
+# face, with the id exactly as the corpus spells it. A face listed here gets
+# a page of its own even if it is shorter than the site's usual cut-off.
+# The blurb says what the object is and why it is worth reading. It states
+# what the text shows, never what it means: meanings belong in readings/.
+KN Zf 13,The Mavro Spilio ring,"A gold signet ring from a tomb in the Mavro Spilio cemetery at Knossos. Its text runs in a spiral, 19 signs with no word divider, so where it starts and where its words break are both open questions."
+IO Za 2,The Iouktas libation table,"A stone offering table from the peak sanctuary on Mount Juktas. It carries the best-preserved example of the libation formula, a sequence that recurs on vessels from several sanctuaries."
+AR Zf 1,An Arkalochori axe,"A small votive double axe of precious metal from the cave at Arkalochori. Its four signs, i-da-ma-te, are the whole text, and the second axe repeats them."
+AR Zf 2,The second Arkalochori axe,"The companion to AR Zf 1, from the same cave and with the same four signs. One sequence on two objects is a small piece of evidence that it is a word."
+PL Zf 1,The Platanos pin,"A metal pin from Platanos. It carries ja-sa-sa-ra-me, a word of the libation formula, on a personal object rather than a stone vessel from a sanctuary."
+KN Zf 31,The Knossos pin,"A metal pin from Knossos with nine words separated by dividers: one of the longest Linear A texts that is not an account."
+KN Zc 6,An ink-written cup,"A cup from Knossos with its text written in ink on the inside. Ink on clay hints at how much Linear A was written on materials that have not survived."
+KN Zc 7,The second ink-written cup,"The companion to KN Zc 6: another Knossos cup inscribed in ink, its words separated by dividers."
+HT 13,A wine account that adds up,"A tablet from Haghia Triada headed by the wine sign. Its whole-number entries sum to 130, the figure that follows ku-ro: the clearest evidence that ku-ro means total."
+HT 88,ki-ro and ku-ro together,"A tablet from Haghia Triada with both accounting words. Six entries of 1 follow ki-ro and sum to the 6 after ku-ro, which is why ki-ro is central to the debate over its meaning."
+HT 31,The vessel list,"A tablet from Haghia Triada that pairs words with drawings of vessels and quantities. It is one of the few places where a word can be tied to the kind of thing it names."
+HT 117a,A list of ten,"A tablet from Haghia Triada with a heading and ten entries, each followed by 1, and ku-ro 10 at the end. Lists like this are where personal names are looked for."

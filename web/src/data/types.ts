@@ -37,6 +37,8 @@ export interface Word {
   form: string;
   /** The word in Linear A characters; "" where no sign has a glyph. */
   glyphs: string;
+  /** The word's own page, where it has one. */
+  slug: string | null;
   layer: "editorial" | "mechanical";
   attest: { texts: number; sites: number };
   readings: Reading[];
@@ -148,6 +150,15 @@ export interface BestUnderstood {
   glossed: { form: string; glyphs: string; reading: Reading }[];
 }
 
+/** One of the texts the site leads with: curated in data/featured.csv. */
+export interface FamousText {
+  slug: string;
+  id: string;
+  site: string | null;
+  title: string;
+  blurb: string;
+}
+
 export interface HomeData {
   route: "home";
   stats: Stats;
@@ -155,6 +166,7 @@ export interface HomeData {
   databaseBytes: number | null;
   headline: Featured | null;
   bestUnderstood: BestUnderstood | null;
+  famous: FamousText[];
   featured: { slug: string; id: string; site: string | null; translit: string }[];
 }
 
@@ -197,8 +209,43 @@ export interface NotFoundData {
   route: "notfound";
 }
 
+/** One place a word occurs. `slug` is null where that text has no page. */
+export interface WordPlace {
+  id: string;
+  slug: string | null;
+  site: string | null;
+  type: string | null;
+  /** The word as it stands there: the same, or a longer one containing it. */
+  form: string;
+  wordSlug: string | null;
+}
+
+/** One word across the corpus: every meaning proposed for it, and everywhere it stands. */
+export interface WordPageData {
+  route: "word";
+  word: {
+    key: string;
+    slug: string;
+    form: string;
+    glyphs: string;
+    readings: Reading[];
+    exact: WordPlace[];
+    inside: WordPlace[];
+    similar: { key: string; form: string; texts: number; distance: number; slug: string | null }[];
+  };
+}
+
+/** The glossary: the words with a proposed meaning, then every word with a page. */
+export interface GlossaryData {
+  route: "words";
+  glossed: { slug: string; form: string; glyphs: string; texts: number; readings: Reading[] }[];
+  all: { slug: string; form: string; texts: number }[];
+}
+
 export type PageData =
   | HomeData
+  | WordPageData
+  | GlossaryData
   | TextData
   | AboutData
   | DatabaseSummary

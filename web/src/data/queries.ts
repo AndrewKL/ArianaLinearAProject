@@ -8,6 +8,7 @@ import type {
   Conflict,
   DatabaseSummary,
   Db,
+  FamousText,
   Featured,
   Image,
   Place,
@@ -112,7 +113,7 @@ function aegeanValue(cp: number): number {
   return 0;
 }
 
-function readingsFor(db: Db, key: string): Reading[] {
+export function readingsFor(db: Db, key: string): Reading[] {
   const rows = db.all<Record<string, any>>(
     `SELECT r.id AS reading_id, r.gloss, r.confidence, r.source_id, r.proposed_on,
             r.basis, r.notes, rf.key AS matched_key, rf.form AS matched_form,
@@ -179,6 +180,7 @@ function wordsFor(db: Db, id: string): { words: Word[]; layer: "editorial" | "me
       key: row.key,
       form: displayForm(db, row.key),
       glyphs: glyphsFor(db, row.key),
+      slug: wordSlugs(db).get(row.key) ?? null,
       layer,
       attest: { texts: Number(spread.texts), sites: Number(spread.sites) },
       readings: readingsFor(db, row.key),
@@ -381,20 +383,20 @@ function conflictsFrom(json: string | null): Conflict[] {
  */
 function otherFacesFor(db: Db, id: string, object: string | null): TextPage["otherFaces"] {
   if (!object) return null;
-  const faces = db.all<{ id: string; slug: string; signs: number }>(
-    `SELECT i.id, i.slug,
-            (SELECT coalesce(sum(n_signs), 0) FROM runs WHERE inscription_id = i.id) signs
+  const signs = "(SELECT coalesce(sum(n_signs), 0) FROM runs WHERE inscription_id = i.id)";
+  const faces = db.all<{ id: string; slug: string; page: number }>(
+    `SELECT i.id, i.slug, ${hasPage(signs, "i.id")} page
        FROM inscriptions i
       WHERE i.parent_object = ? AND i.id <> ? AND i.id <> i.parent_object
       ORDER BY i.id`,
-    [object, id]
+    [TEXT_PAGE_MIN_SIGNS, object, id]
   );
   if (faces.length === 0) return null;
   return {
     object,
     faces: faces.map((f) => ({
       id: f.id,
-      slug: Number(f.signs) >= TEXT_PAGE_MIN_SIGNS ? f.slug : null,
+      slug: Number(f.page) ? f.slug : null,
     })),
   };
 }
@@ -430,8 +432,78 @@ export function getTextPage(db: Db, slug: string): TextPage | null {
   };
 }
 
-/** A face gets its own page once it carries this many syllabic signs. */
-export const TEXT_PAGE_MIN_SIGNS = 5;
+/**
+ * A face gets its own page once it carries this many syllabic signs. Two is
+ * the least that can be a word; a single sign is a mark, and most of the
+ * corpus's nodules carry no more. lineara/site.py collects images to the same
+ * rule, so the two must change together.
+ */
+export const TEXT_PAGE_MIN_SIGNS = 2;
+
+/**
+ * Which faces have a page: the ones long enough, and the ones the site leads
+ * with whatever their length. `signs` and `id` are SQL expressions; the
+ * minimum is bound as the one parameter. Every query that decides whether to
+ * link a text uses this, so a link and a page cannot disagree.
+ */
+const hasPage = (signs: string, id: string) =>
+  `(${signs} >= ? OR ${id} IN (SELECT inscription_id FROM featured))`;
+
+let wordSlugCache: Map<string, string> | null = null;
+
+/**
+ * key -> URL slug, for every word that gets a page: each editorial word of
+ * two or more signs, and each form a reading is attached to. A word with an
+ * unread sign in it has no identity to hang a page on, and is left out.
+ *
+ * The slug is the transliteration ("a-ta-i-301-wa-ja"). Two keys can spell
+ * alike, since variant signs share a value; then both take their sign ids as
+ * a suffix, so neither slug depends on which other words exist.
+ */
+export function wordSlugs(db: Db): Map<string, string> {
+  if (wordSlugCache) return wordSlugCache;
+  const keys = db
+    .all<{ key: string }>(
+      `SELECT DISTINCT key FROM words WHERE n_signs >= 2
+        UNION SELECT key FROM reading_forms ORDER BY key`
+    )
+    .map((row) => row.key)
+    .filter((key) => !key.split(" ").some((sign) => sign === "?" || sign.startsWith("x:")));
+  const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const bases = new Map<string, string[]>();
+  for (const key of keys) {
+    const base = slugify(displayForm(db, key));
+    bases.set(base, [...(bases.get(base) ?? []), key]);
+  }
+  wordSlugCache = new Map();
+  for (const [base, members] of bases) {
+    for (const key of members) {
+      wordSlugCache.set(key, members.length === 1 ? base : `${base}-${slugify(key)}`);
+    }
+  }
+  return wordSlugCache;
+}
+
+let textSlugCache: Set<string> | null = null;
+
+/** The slugs of the texts that have a page, for deciding whether to link one. */
+export function textSlugs(db: Db): Set<string> {
+  textSlugCache ??= new Set(getTextIndex(db).sites.flatMap((site) => site.texts.map((t) => t.slug)));
+  return textSlugCache;
+}
+
+/** The curated texts the home page leads with, in the order of the file. */
+export function famousTexts(db: Db): FamousText[] {
+  return db
+    .all<Record<string, any>>(
+      `SELECT i.slug, i.id, coalesce(s.label, i.site) site, f.title, f.blurb
+         FROM featured f
+         JOIN inscriptions i ON i.id = f.inscription_id
+         LEFT JOIN sites s ON s.name = i.site
+        ORDER BY f.sort`
+    )
+    .map((r) => ({ slug: r.slug, id: r.id, site: r.site ?? null, title: r.title, blurb: r.blurb }));
+}
 
 /**
  * Every face that gets a page, grouped by findspot, the largest group first.
@@ -452,7 +524,7 @@ export function getTextIndex(db: Db): TextIndexData {
        JOIN (SELECT inscription_id, sum(n_signs) total FROM runs GROUP BY inscription_id) r
          ON r.inscription_id = i.id
        LEFT JOIN sites s ON s.name = i.site
-      WHERE r.total >= ?
+      WHERE ${hasPage("r.total", "i.id")}
       ORDER BY i.id`,
     [TEXT_PAGE_MIN_SIGNS]
   );
@@ -536,6 +608,7 @@ const TABLES = [
   "signs",
   "sign_occurrences",
   "sites",
+  "featured",
   "readings",
   "reading_forms",
   "translations",

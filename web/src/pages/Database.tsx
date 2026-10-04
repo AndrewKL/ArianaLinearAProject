@@ -15,6 +15,7 @@ const WHAT: Record<string, string> = {
   signs: "the sign inventory, with sound values where Linear B supplies one",
   sign_occurrences: "per-position sign data from SigLA",
   sites: "curated findspot coordinates — see the design doc",
+  featured: "the texts the home page leads with — a choice of presentation, curated here",
   readings: "proposed meanings; competing claims are separate rows",
   reading_forms: "every form a reading applies to, including declared variants",
   translations: "proposed renderings of a whole text, kept apart from word glosses",

@@ -1,13 +1,7 @@
 import { useCallback, useState } from "react";
+import { ReadingRow } from "../components/ReadingRow";
 import type { WordReport } from "../data/explore";
-import type { Conflict, Image, Place, Reading, TextData, Token, Word } from "../data/types";
-
-const CONFIDENCE_BARS: Record<Reading["confidence"], string> = {
-  established: "▰▰▰▰",
-  "widely-accepted": "▰▰▰▱",
-  debated: "▰▰▱▱",
-  speculative: "▱▱▱▱",
-};
+import type { Conflict, Image, Place, TextData, Token, Word } from "../data/types";
 
 /**
  * One sign, stacked: glyph above its conventional value. This is the
@@ -62,27 +56,6 @@ function TokenCell({ token }: { token: Token }) {
         </span>
       );
   }
-}
-
-function ReadingRow({ reading }: { reading: Reading }) {
-  return (
-    <li className={`reading ${reading.confidence}`}>
-      <span className="bars" aria-hidden="true">
-        {CONFIDENCE_BARS[reading.confidence]}
-      </span>
-      <span className="confidence">{reading.confidence.replace("-", " ")}</span>
-      <span className="gloss">{reading.gloss}</span>
-      <span className="attribution">
-        {[
-          `— ${reading.sourceLabel}`,
-          reading.peerReviewed === 0 ? "not peer-reviewed" : "",
-          reading.scope === "part" ? `on the part ${reading.matchedForm.toLowerCase()}` : "",
-        ]
-          .filter(Boolean)
-          .join(", ")}
-      </span>
-    </li>
-  );
 }
 
 function Attestations({ report, here }: { report: WordReport; here: string }) {
@@ -181,13 +154,19 @@ function WordEntry({ word, here }: { word: Word; here: string }) {
           {word.attest.texts === 1
             ? "only here"
             : `${word.attest.texts} texts · ${word.attest.sites} sites`}
+          {word.slug && (
+            <>
+              {" · "}
+              <a href={`${import.meta.env.BASE_URL}words/${word.slug}/`}>word page</a>
+            </>
+          )}
         </span>
       </div>
 
       {word.readings.length > 0 ? (
         <ul className="readings">
           {word.readings.map((reading, i) => (
-            <ReadingRow reading={reading} key={i} />
+            <ReadingRow reading={reading} detail="folded" key={i} />
           ))}
         </ul>
       ) : (

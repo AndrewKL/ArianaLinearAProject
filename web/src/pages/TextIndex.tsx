@@ -15,9 +15,9 @@ export function TextIndex({ data }: { data: TextIndexData }) {
     <article className="text-index">
       <h1>All texts</h1>
       <p className="lede">
-        The {data.total.toLocaleString()} inscribed faces that carry enough signs to read, grouped
-        by where they were found. Most of the corpus is shorter than this: a nodule with a single
-        sign has no page of its own.
+        The {data.total.toLocaleString()} inscribed faces that carry two or more syllabic signs,
+        grouped by where they were found. Most of the rest of the corpus is nodules with a single
+        sign, which have no page of their own.
       </p>
 
       <ul className="site-jump">

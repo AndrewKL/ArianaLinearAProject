@@ -6,8 +6,10 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bestUnderstoodTablet, getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
+import { bestUnderstoodTablet, famousTexts, getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
 import { openDatabase } from "./node.ts";
+import { getGlossary, getWordPage } from "./words.ts";
+import { wordSlugs } from "./queries.ts";
 
 test("coordinates go to the point itself", () => {
   const url = mapUrl({ label: "Mount Juktas", region: "Crete", lat: 35.2467, lon: 25.1556 });
@@ -118,6 +120,68 @@ test("a text page carries what the corpus records about the object", { skip: !ha
   // 'unknown' is the corpus's word for no period; it is not shown as one.
   assert.equal(getTextPage(db, "kn-zf-13")?.period, null);
   assert.equal(getTextPage(db, "io-za-2")?.conflicts.length, 0);
+});
+
+test("every famous text has a page, however short it is", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const famous = famousTexts(db);
+  assert.ok(famous.length > 0);
+  const listed = new Set(getTextIndex(db).sites.flatMap((site) => site.texts.map((t) => t.slug)));
+  for (const text of famous) {
+    assert.ok(text.title && text.blurb, text.id);
+    assert.ok(listed.has(text.slug), `${text.id} is featured but has no page`);
+  }
+  assert.ok(famous.some((t) => t.id === "AR Zf 1"));
+});
+
+test("a word page gathers every meaning and every place", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const page = getWordPage(db, "ja-sa-sa-ra-me");
+  assert.ok(page);
+  // Rival meanings side by side, the most firmly held first.
+  const own = page.word.readings.filter((r) => r.scope === "exact");
+  assert.ok(own.length >= 3);
+  assert.equal(own[0].sourceLabel, "conventional");
+  assert.ok(page.word.exact.some((p) => p.id === "IO Za 2" && p.slug === "io-za-2"));
+  assert.ok(page.word.exact.some((p) => p.id === "PL Zf 1"));
+  assert.ok(page.word.similar.some((s) => s.form === "a-sa-sa-ra-me"));
+  assert.equal(getWordPage(db, "no-such-word"), null);
+});
+
+test("word slugs are unique, and the glossary only links words that have a page", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const slugs = [...wordSlugs(db).values()];
+  assert.equal(new Set(slugs).size, slugs.length, "two words share a slug");
+  assert.ok(slugs.every((slug) => /^[a-z0-9-]+$/.test(slug)));
+
+  const glossary = getGlossary(db);
+  const known = new Set(slugs);
+  assert.equal(glossary.all.length, slugs.length);
+  for (const entry of glossary.glossed) assert.ok(known.has(entry.slug), entry.form);
+  // The most firmly held come first: the best rating never improves down the list.
+  const rank = { established: 0, "widely-accepted": 1, debated: 2, speculative: 3 };
+  const best = glossary.glossed.map((e) => Math.min(...e.readings.map((r) => rank[r.confidence])));
+  assert.deepEqual(best, [...best].sort((a, b) => a - b));
+  assert.ok(glossary.glossed.some((e) => e.form === "ku-ro"));
+  // A meaning proposed only for a part of a word is not listed as the word's own.
+  for (const entry of glossary.glossed) {
+    for (const reading of entry.readings) assert.equal(reading.scope, "exact", entry.form);
+  }
+});
+
+test("a face with two signs has a page, and one with a single sign does not", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const signs = new Map(
+    db
+      .all<{ slug: string; total: number }>(
+        `SELECT i.slug, sum(r.n_signs) total FROM runs r
+           JOIN inscriptions i ON i.id = r.inscription_id GROUP BY i.id`
+      )
+      .map((row) => [row.slug, Number(row.total)])
+  );
+  const listed = getTextIndex(db).sites.flatMap((site) => site.texts.map((t) => t.slug));
+  assert.ok(listed.some((slug) => signs.get(slug) === 2), "no two-sign face is listed");
+  assert.ok(listed.every((slug) => (signs.get(slug) ?? 0) >= 2), "a one-sign face is listed");
 });
 
 test("the database summary counts itself rather than being told", { skip: !haveDb }, () => {

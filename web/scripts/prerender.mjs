@@ -40,7 +40,16 @@ const template = readFileSync(join(DIST, "index.html"), "utf8");
 // exactly the pages that are built.
 function routes() {
   const texts = server.getTextIndex(db).sites.flatMap((site) => site.texts);
-  return ["/", "/about/", "/database/", "/texts/", ...texts.map((t) => `/texts/${t.slug}/`)];
+  const words = [...server.wordSlugs(db).values()];
+  return [
+    "/",
+    "/about/",
+    "/database/",
+    "/texts/",
+    ...texts.map((t) => `/texts/${t.slug}/`),
+    "/words/",
+    ...words.map((slug) => `/words/${slug}/`),
+  ];
 }
 
 function write(route, html) {

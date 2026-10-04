@@ -170,6 +170,24 @@ export function Home({ data }: { data: HomeData }) {
         </div>
       </dl>
 
+      {data.famous.length > 0 && (
+        <section>
+          <h2>Famous texts</h2>
+          <ul className="famous">
+            {data.famous.map((text) => (
+              <li key={text.slug}>
+                <a href={`${import.meta.env.BASE_URL}texts/${text.slug}/`}>{text.title}</a>
+                <span className="site">
+                  {text.id}
+                  {text.site ? ` · ${text.site}` : ""}
+                </span>
+                <p>{text.blurb}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <h2>Libation vessels</h2>
       <ul className="featured">
         {data.featured.map((text) => (
