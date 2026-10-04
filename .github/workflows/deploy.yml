@@ -69,6 +69,13 @@ jobs:
         working-directory: web
         run: npm run typecheck
 
+      # The matching logic here must agree with lineara/signs.py. The tests
+      # that read web.db skip themselves when it is missing, so this step
+      # has to come after "Build the website database".
+      - name: Unit tests
+        working-directory: web
+        run: npm test
+
       # BASE must match the Pages path: /<repo>/ for a project site, / for a
       # user site or a custom domain.
       - name: Build the site
