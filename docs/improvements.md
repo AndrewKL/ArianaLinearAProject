@@ -19,10 +19,10 @@ Cost: **S** is an hour or two, **M** is a day or two, **L** is a week or more.
 | 3 | Import Salgarella 2025, the first peer-reviewed source | S | ideas doc 3b | yes |
 | 4 | Show each reading's `basis` and `notes` | S | found in review | no |
 | 5 | Give pages to faces with 2–4 signs (adds the Arkalochori axes) | S | both | no |
-| 6 | Per-page description, canonical URL and link-preview tags | S | found in review | no |
-| 7 | Show the fields the database already has: findspot, scribe, other faces, conflicts | S | both | no |
+| 6 | Per-page description, canonical URL and link-preview tags | S | found in review | yes |
+| 7 | Show the fields the database already has: findspot, scribe, other faces, conflicts | S | both | yes |
 | 8 | Home page: HT 31 panel, fix the libation list, drop the hardcoded size | S | both | yes |
-| 9 | Run the web unit tests in CI | S | found in review | no |
+| 9 | Run the web unit tests in CI | S | found in review | yes |
 | 10 | Bring the docs back in line with what is deployed; settle the rights questions | S | found in review | no |
 | 11 | Glossary and per-word pages, then English lookup | M | ideas doc | no |
 | 12 | Famous-texts index driven by a `featured` list | M | ideas doc | no |
