@@ -19,7 +19,9 @@ npm run preview                   # serve the build on :4173
 npm run smoke                     # headless-browser test of the WebAssembly path
 ```
 
-`BASE=/linear-a-seattle/ npm run build` builds for a GitHub Pages project site.
+`BASE=/ArianaLinearAProject/ npm run build` builds for the GitHub Pages project
+site, which is what CI does. `SITE_ORIGIN` sets the host used in canonical
+links and the sitemap; it defaults to `https://www.andrewklong.com`.
 
 ## How it fits together
 
@@ -44,7 +46,8 @@ rewrite rules — and because the text should be readable without JavaScript.
 - `scripts/check-dist.mjs` — fails the build if any unassigned code point
   reaches the HTML (the damage mark `U+1076B` appears 2,257 times in the
   corpus and renders as tofu), if an internal link is dead, if a page has no
-  title, or if a Linear A glyph is missing its transliteration. Screen readers
+  title, no description of its own or no canonical URL, if no other page links
+  to it, or if a Linear A glyph is missing its transliteration. Screen readers
   cannot pronounce Linear A, so that last one is an accessibility check.
 - `scripts/smoke.mjs` — drives headless Chrome over the DevTools protocol and
   checks that sqlite-wasm boots, the database inflates and a query returns
@@ -59,12 +62,18 @@ src/
   data/
     types.ts      shapes shared by both sides, including the Db interface
     queries.ts    every query the site runs
+    explore.ts    one word across the corpus: attestations and similar forms
+    words.ts      the glossary and word pages, built on explore.ts
     node.ts       prerender adapter (node:sqlite)
     browser.ts    browser adapter (sqlite-wasm), gzip sniffing, SQLite header check
   pages/
-    Home.tsx      corpus summary, featured texts, in-browser query
-    Text.tsx      one face: signs, transliteration, readings
+    Home.tsx      corpus summary, featured texts, best-understood tablet, in-browser query
+    TextIndex.tsx every text that has a page, by findspot
+    Words.tsx     the glossary with its English lookup, and one page per word
+    Text.tsx      one face: signs, transliteration, readings, images, source conflicts
+    Database.tsx  what the shipped database holds, computed at build time
     About.tsx     ../docs/who-were-the-minoans.md, converted at prerender
+    NotFound.tsx  404.html
   App.tsx, main.tsx (hydrate), entry-server.tsx (render + route data)
 public/
   fonts/          Noto Sans Linear A, SIL OFL 1.1 — see FONTS.md
@@ -102,11 +111,15 @@ EFA's permission**, which is why CI downloads them only when the repository
 variable `INCLUDE_IMAGES` is set, and deploys only when `PUBLISH_ALLOWED` is
 set as well. `site data --no-images` builds without them.
 
+**Both variables are set, and the permission has not been obtained.** The
+live site publishes the images. That is an open question, not a settled one:
+see `../docs/data-sources.md`, "Rights and publication".
+
 ## Analytics
 
 `index.html` carries the Google Analytics 4 tag (`G-6W9SMS5BQ0`), the same
 property as www.andrewklong.com. It sits in the template, so the prerenderer
-copies it into all 302 built pages, the 404 included.
+copies it into every built page, the 404 included.
 
 Two consequences worth stating, since the rest of these docs are careful about
 what the site fetches. Every page now makes a third-party request to

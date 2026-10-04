@@ -1,4 +1,8 @@
-# linear-a-seattle
+# The Ariana Project
+
+The repository behind <https://www.andrewklong.com/ArianaLinearAProject/>
+(GitHub: `AndrewKL/ArianaLinearAProject`; the working directory was first
+called `linear-a-seattle`).
 
 A queryable database of the Linear A inscriptions, with a separate layer of
 proposed meanings. Each meaning records who proposed it and how confident the
@@ -264,11 +268,11 @@ text with its Linear A, its transliteration sign by sign, and the competing
 proposed meanings per word.
 
 ```sh
-python3 -m lineara site data     # web/public/data/web.db (1.1 MB, 322 KB gzipped)
+python3 -m lineara site data     # web/public/data/web.db, a few hundred KB gzipped
 cd web && npm install && npm run dev
 ```
 
-299 text pages are prerendered from the database with `node:sqlite`; the same
+About 1,450 pages (554 texts and 895 words) are prerendered from the database with `node:sqlite`; the same
 queries run in the browser against the same file through SQLite compiled to
 WebAssembly. See [`web/README.md`](web/README.md) to run it and
 [`docs/website-design.md`](docs/website-design.md) for the design and the
@@ -279,10 +283,14 @@ Inscription images (the GORILA facsimile drawings and photographs) are not
 part of the repository. `python3 -m lineara images fetch` downloads the ~1,000
 covering the faces that get a full page into gitignored `data/upstream/`, and
 the site renders them wherever it finds them. They are © École Française
-d'Athènes: fetching them for local work is fine, publishing them is not.
+d'Athènes.
 
-Nothing is deployed. Publishing the database or the inscription images needs
-the two rights questions in the design doc settled first.
+**The site is deployed, and the two rights questions are still open.** A push
+to `main` builds and publishes it, with the images and with `web.db`. Neither
+the EFA's permission for the images nor lineara.xyz's for the Unicode text in
+`web.db` has been obtained. See
+[`docs/data-sources.md`](docs/data-sources.md), "Rights and publication", for
+the state of this and the fallbacks.
 
 ## Limitations
 

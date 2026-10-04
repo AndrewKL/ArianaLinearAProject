@@ -13,3 +13,7 @@ web/dist/
 web/dist-ssr/
 web/public/data/
 web/public/img/
+
+# Third-party document with no licence recorded; kept locally, not published.
+# See docs/data-sources.md, "Supplied by Andrew".
+ya-diktu-grammar-tom-di-mino.pdf

@@ -1,6 +1,14 @@
 # Design doc: a browsable Linear A corpus website
 
-Status: draft for review. Stack decided: **React over a SQLite database
+Status: **built and deployed** at
+<https://www.andrewklong.com/ArianaLinearAProject/>. This document is the
+design as it was written before the build, kept for its reasoning. Its counts
+are from that time: the live figures are on the site's `/database/` page, and
+[`improvements.md`](improvements.md) tracks what is built and what is next.
+The two rights questions below were **not** settled before the deploy and are
+still open; [`data-sources.md`](data-sources.md) records the current state.
+
+Stack decided: **React over a SQLite database
 compiled to WebAssembly, prerendered and served from GitHub Pages**
 (see [Stack](#stack-react-sqlite-in-the-browser-github-pages)).
 
@@ -589,11 +597,13 @@ the dataset citation, not just the URL.
 
 ## Open questions
 
-1. **Image rights.** Blocks any public deploy that includes images. Ask the
-   EFA, fall back to SigLA tracings, or link out. Local development copies are
-   unaffected.
-2. **The lineara.xyz licence.** Blocks publishing `web.db` as it stands, since
-   the Unicode text is unlicensed. Ask, or rebuild the published database from
+1. **Image rights.** *Still open, and the images are published.* Written as
+   a blocker on any public deploy that includes images; the deploy went ahead
+   without the EFA's permission. Ask the EFA, fall back to SigLA tracings, or
+   link out.
+2. **The lineara.xyz licence.** *Still open, and `web.db` is published.*
+   Written as a blocker, since the Unicode text is unlicensed; permission has
+   not been obtained. Ask, or rebuild the published database from
    SigLA-derived fields only.
 3. **Is the whole-text translation section wise at all?** It is the part a
    news reader wants and the part most likely to be quoted out of context. The

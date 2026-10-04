@@ -15,7 +15,7 @@ every build and is the one to trust if they drift.
 | Wikidata | findspot coordinates, Wikipedia titles | **queried once**, kept as `data/sites.csv` | CC0 |
 | Noto Sans Linear A | the font | **downloaded** | SIL OFL 1.1 |
 | Readings files | 39 proposed meanings | **hand-encoded** from the literature | ours, citing others |
-| Di Mino grammar PDF | one claim tested (`*301`) | **supplied by Andrew**, in the repo root | not recorded |
+| Di Mino grammar PDF | one claim tested (`*301`) | **supplied by Andrew**, kept locally, gitignored | not recorded |
 | Younger's lexicon | the standard free reference | **unreachable** | n/a |
 | GORILA, RILA, SigLA site | the primary publications | **not obtainable** | copyright / CC BY-NC-SA |
 
@@ -93,7 +93,7 @@ and 134 of 1,740 word instances (7.7%).
 ## Supplied by Andrew
 
 - **Tom Di Mino, *Ya Diktu* grammar** (`ya-diktu-grammar-tom-di-mino.pdf`, in
-  the repo root). Used for one thing: testing its claim that `*301` is `na`.
+  the repo root on Andrew's machine, gitignored). Used for one thing: testing its claim that `*301` is `na`.
   The claim fails against this corpus: `*301` alone stands on 239 faces and
   `na` on 14, `na` sits inside 129 words against 25 for `*301`, and six words
   contain both signs. Nothing from it is encoded as a reading.
@@ -149,30 +149,40 @@ are pinned.
 - **Davis, *Minoan Stone Vessels with Linear A Inscriptions*** (2014), beyond
   search summaries.
 
-## Rights and publication: needs a decision
+## Rights and publication: open
 
-Two facts sit awkwardly against each other.
+Recorded 2026-10-04. **The site is live and the permissions have not been
+obtained.** This is a known, open question, not an oversight in the docs.
 
-**What is live.** Checked on 2026-09-20 at
+**What is live.** Checked on 2026-10-04 at
 `https://www.andrewklong.com/ArianaLinearAProject/`:
 
-- `/img/io-za-2-facsimile.jpg` returns 200, 273,394 bytes.
-- `/data/web.db.gz` returns 200, 355,623 bytes.
-- `/about/` and `/database/` return 404, because they are not pushed yet.
+- `/img/io-za-2-facsimile.jpg` returns 200: the images are published.
+- `/data/web.db.gz` returns 200: the database is published.
+- `/`, `/about/` and `/database/` return 200.
 
-**What the docs say.** `docs/website-design.md` lists image rights and the
-lineara.xyz licence as open questions that block a public deploy: the images
-are © EFA, and `web.db` embeds lineara.xyz's Unicode text, which carries no
-licence. `web/README.md` says the same and describes the gate: CI downloads
-images only when the repository variable `INCLUDE_IMAGES` is set, and deploys
-only when `PUBLISH_ALLOWED` is set as well.
+The repository variables `INCLUDE_IMAGES` and `PUBLISH_ALLOWED` have both been
+`true` since 2026-09-20, so every push to `main` publishes both.
 
-Those variables are now set, so the deploy was switched on deliberately. What
-the repository does not record is whether the two permissions were ever
-obtained. Both open questions still read as open. Whichever is true, the
-design doc should be updated to say so.
+**What has not been obtained.**
+
+- **The EFA's permission for the images.** The photographs and facsimile
+  drawings are GORILA plate material, marked © École Française d'Athènes.
+- **lineara.xyz's permission for the Unicode text** in `web.db`, which carries
+  no licence. The upstream Navarre dataset declines to redistribute it.
+
+**The ways to close it**, from `website-design.md`:
+
+- Ask the EFA and lineara.xyz.
+- For the images: unset `INCLUDE_IMAGES`, which builds the site without them
+  and changes nothing else, or use SigLA's tracings (CC BY-NC-SA) where they
+  cover the same object.
+- For the database: build `web.db` from the SigLA-derived fields only, which
+  covers the 762 faces that have per-sign data.
 
 **The Di Mino PDF** (`ya-diktu-grammar-tom-di-mino.pdf`, 446 KB) is a
-third-party document with no licence recorded. It is tracked in git in the
-unpushed commit `a289412`, and is not on `origin/main`. A push would publish
-it. It is not gitignored.
+third-party document with no licence recorded. It was committed in `a289412`
+and pushed, so it was public on `origin/main`. It was removed from the tree on
+2026-10-04 and is now gitignored. **It is still in the git history** and can
+be retrieved from the public repository; removing it from there would mean
+rewriting history and force-pushing `main`, which has not been done.
