@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getDatabaseSummary, mapUrl, placeFor } from "./queries.ts";
+import { getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
 import { openDatabase } from "./node.ts";
 
 test("coordinates go to the point itself", () => {
@@ -60,6 +60,29 @@ test("an article title keeps its canonical URL form", { skip: !haveDb }, () => {
     placeFor(db, "Thera")?.wikipediaUrl,
     "https://en.wikipedia.org/wiki/Akrotiri_(prehistoric_city)"
   );
+});
+
+test("numeral signs add up to one number", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const page = getTextPage(db, "ht-13");
+  assert.ok(page, "HT 13 should have a page");
+  const numbers = page.lines.map((line) =>
+    line.tokens.flatMap((token) => (token.k === "num" ? [token.v] : []))
+  );
+  // 56 is written as the signs for 50 and 6, and the KU-RO total as 100 and 30.
+  assert.deepEqual(numbers, [[], [5], [56], [27], [18], [19], [5], [130]]);
+});
+
+test("the index lists every text once, and each one has a page", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const index = getTextIndex(db);
+  const texts = index.sites.flatMap((site) => site.texts);
+  assert.equal(texts.length, index.total);
+  assert.equal(new Set(texts.map((t) => t.slug)).size, texts.length, "a slug is listed twice");
+  assert.ok(texts.some((t) => t.id === "IO Za 2"));
+  for (const text of texts.slice(0, 25)) assert.ok(getTextPage(db, text.slug), text.slug);
+  // The largest findspot leads; faces with no findspot come last.
+  assert.equal(index.sites[0].site, "Haghia Triada");
 });
 
 test("the database summary counts itself rather than being told", { skip: !haveDb }, () => {

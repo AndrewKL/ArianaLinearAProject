@@ -144,6 +144,10 @@ export function Home({ data }: { data: HomeData }) {
         ))}
       </ul>
 
+      <p>
+        <a href={`${import.meta.env.BASE_URL}texts/`}>All texts, by findspot →</a>
+      </p>
+
       <h2>SQLite in your browser</h2>
       <BrowserQuery />
 

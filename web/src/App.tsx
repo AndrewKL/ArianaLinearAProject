@@ -3,6 +3,7 @@ import { About } from "./pages/About";
 import { Database } from "./pages/Database";
 import { Home } from "./pages/Home";
 import { Text } from "./pages/Text";
+import { TextIndex } from "./pages/TextIndex";
 
 export function App({ data }: { data: PageData }) {
   return (
@@ -10,7 +11,10 @@ export function App({ data }: { data: PageData }) {
       <header className="masthead">
         <a href={import.meta.env.BASE_URL}>The Ariana Project</a>
         <span className="masthead-note">undeciphered · readings are proposals, not translations</span>
-        <a className="masthead-link" href={`${import.meta.env.BASE_URL}about/`}>
+        <a className="masthead-link" href={`${import.meta.env.BASE_URL}texts/`}>
+          All texts
+        </a>
+        <a className="masthead-link near" href={`${import.meta.env.BASE_URL}about/`}>
           Who were the Minoans?
         </a>
         <a className="masthead-link near" href={`${import.meta.env.BASE_URL}database/`}>
@@ -24,6 +28,8 @@ export function App({ data }: { data: PageData }) {
           <About data={data} />
         ) : data.route === "database" ? (
           <Database data={data} />
+        ) : data.route === "texts" ? (
+          <TextIndex data={data} />
         ) : (
           <Text data={data} />
         )}

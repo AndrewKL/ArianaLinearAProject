@@ -134,7 +134,26 @@ export interface AboutData {
   html: string;
 }
 
-export type PageData = HomeData | TextData | AboutData | DatabaseSummary;
+/** One line of the index of texts: enough to choose a text by, and no more. */
+export interface TextListing {
+  slug: string;
+  id: string;
+  type: string | null;
+  translit: string;
+}
+
+/**
+ * Every text that has a page, grouped by where it was found. This is the page
+ * that makes the others reachable by a plain link: without it a text is found
+ * only by knowing its URL, or through a search that needs the database loaded.
+ */
+export interface TextIndexData {
+  route: "texts";
+  total: number;
+  sites: { site: string | null; label: string; texts: TextListing[] }[];
+}
+
+export type PageData = HomeData | TextData | AboutData | DatabaseSummary | TextIndexData;
 
 /** One row of the database summary: a table and how much is in it. */
 export interface TableStat {

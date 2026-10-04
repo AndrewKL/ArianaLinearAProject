@@ -653,3 +653,25 @@ button.linkish {
     grid-template-columns: 1fr;
   }
 }
+
+/* The index of texts: the home page's list, one group per findspot. */
+.text-index h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.text-index h2 .count,
+.site-jump .count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.site-jump {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}

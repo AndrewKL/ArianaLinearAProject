@@ -33,6 +33,8 @@ function htmlFiles(dir) {
 
 const failures = [];
 const files = htmlFiles(DIST);
+// Internal pages each page links to, to find pages nothing links to.
+const linkedFrom = new Map();
 
 for (const file of files) {
   const html = readFileSync(file, "utf8");
@@ -74,7 +76,12 @@ for (const file of files) {
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
     if (!href.startsWith(BASE) || href.startsWith("//")) continue;
     const rel = href.slice(BASE.length).split(/[?#]/)[0];
-    if (existsSync(join(DIST, rel))) continue; // a file: image, font, data
+    const page = rel.replace(/\/$/, "");
+    if (page !== name.replace(/\/?index\.html$/, "")) {
+      if (!linkedFrom.has(page)) linkedFrom.set(page, name);
+    }
+    const file = join(DIST, rel);
+    if (rel !== "" && existsSync(file) && !statSync(file).isDirectory()) continue; // image, font, data
     const target = rel === "" ? join(DIST, "index.html") : join(DIST, rel, "index.html");
     if (!existsSync(target)) {
       failures.push(`${name}: dead internal link ${href}`);
@@ -82,7 +89,16 @@ for (const file of files) {
   }
 }
 
-for (const asset of ["data/web.db.gz", "fonts/NotoSansLinearA-Regular.ttf", ".nojekyll", "404.html"]) {
+// Every page must be reachable by a plain link from another page. A text
+// found only through the in-browser search is invisible to a crawler and to
+// a reader without JavaScript.
+for (const file of files) {
+  const page = file.slice(DIST.length + 1).replace(/\/?index\.html$/, "");
+  if (page === "" || page === "404.html") continue;
+  if (!linkedFrom.has(page)) failures.push(`${page}/: no other page links to it`);
+}
+
+for (const asset of ["sitemap.xml", "data/web.db.gz", "fonts/NotoSansLinearA-Regular.ttf", ".nojekyll", "404.html"]) {
   if (!existsSync(join(DIST, asset))) failures.push(`missing ${asset}`);
 }
 

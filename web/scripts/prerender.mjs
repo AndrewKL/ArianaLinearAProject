@@ -36,14 +36,11 @@ const db = {
 
 const template = readFileSync(join(DIST, "index.html"), "utf8");
 
+// The text routes come from the index page's own list, so the index links
+// exactly the pages that are built.
 function routes() {
-  const texts = db.all(
-    `SELECT i.slug FROM inscriptions i
-       JOIN (SELECT inscription_id, sum(n_signs) total FROM runs GROUP BY inscription_id) r
-         ON r.inscription_id = i.id
-      WHERE r.total >= 5 ORDER BY r.total DESC`
-  );
-  return ["/", "/about/", "/database/", ...texts.map((t) => `/texts/${t.slug}/`)];
+  const texts = server.getTextIndex(db).sites.flatMap((site) => site.texts);
+  return ["/", "/about/", "/database/", "/texts/", ...texts.map((t) => `/texts/${t.slug}/`)];
 }
 
 function write(route, html) {
@@ -53,6 +50,7 @@ function write(route, html) {
 }
 
 let count = 0;
+const written = [];
 // The about page is prose, authored once in docs/ and rendered here so the
 // document and the published page cannot say different things.
 const ABOUT_MD = resolve(web, "..", "docs", "who-were-the-minoans.md");
@@ -76,8 +74,21 @@ for (const route of routes()) {
       `<script>window.__PAGE__=${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`
     );
   write(route, html);
+  written.push(route);
   count += 1;
 }
+
+// A sitemap needs absolute URLs, and nothing else in the build knows the
+// host: BASE is only the path. SITE_ORIGIN overrides it for another domain.
+const ORIGIN = (process.env.SITE_ORIGIN ?? "https://www.andrewklong.com").replace(/\/$/, "");
+const BASE = process.env.BASE ?? "/";
+writeFileSync(
+  join(DIST, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    written.map((route) => `  <url><loc>${escapeHtml(ORIGIN + BASE + route.slice(1))}</loc></url>\n`).join("") +
+    `</urlset>\n`
+);
 
 // A cold visit to an unknown path should still land somewhere useful.
 writeFileSync(join(DIST, "404.html"), readFileSync(join(DIST, "index.html"), "utf8"));

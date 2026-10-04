@@ -11,6 +11,7 @@ import type {
   Place,
   Reading,
   Stats,
+  TextIndexData,
   TextPage,
   Token,
   Translation,
@@ -86,7 +87,12 @@ function tokenize(text: string, byGlyph: Map<string, SignRow>): { n: number; tok
         tokens.push({ k: "logo", id: s.id, g: ch, t: s.primary_reading ?? s.id });
       }
     } else if (cp >= 0x10107 && cp <= 0x10133) {
-      tokens.push({ k: "num", v: aegeanValue(cp) });
+      // A number is written as several signs (hundreds, tens, units), so
+      // adjacent numeral signs are one number: 50 then 6 is 56. This is how
+      // signs.py renders them too.
+      const last = tokens[tokens.length - 1];
+      if (last?.k === "num") last.v += aegeanValue(cp);
+      else tokens.push({ k: "num", v: aegeanValue(cp) });
     }
     // Anything else (stray punctuation in the source) is dropped deliberately.
   }
@@ -352,6 +358,57 @@ export function getTextPage(db: Db, slug: string): TextPage | null {
     wordLayer: layer,
     translations: translationsFor(db, row.id),
   };
+}
+
+/** A face gets its own page once it carries this many syllabic signs. */
+export const TEXT_PAGE_MIN_SIGNS = 5;
+
+/**
+ * Every face that gets a page, grouped by findspot, the largest group first.
+ * The prerender step takes its routes from this same list, so the index can
+ * never link a page that was not built, or miss one that was.
+ */
+export function getTextIndex(db: Db): TextIndexData {
+  const rows = db.all<{
+    slug: string;
+    id: string;
+    site: string | null;
+    label: string | null;
+    type: string | null;
+    translit_text: string | null;
+  }>(
+    `SELECT i.slug, i.id, i.site, s.label, i.type, i.translit_text
+       FROM inscriptions i
+       JOIN (SELECT inscription_id, sum(n_signs) total FROM runs GROUP BY inscription_id) r
+         ON r.inscription_id = i.id
+       LEFT JOIN sites s ON s.name = i.site
+      WHERE r.total >= ?
+      ORDER BY i.id`,
+    [TEXT_PAGE_MIN_SIGNS]
+  );
+  const bySite = new Map<string | null, TextIndexData["sites"][number]>();
+  for (const row of rows) {
+    let group = bySite.get(row.site);
+    if (!group) {
+      group = { site: row.site, label: row.label ?? row.site ?? "Findspot not recorded", texts: [] };
+      bySite.set(row.site, group);
+    }
+    group.texts.push({
+      slug: row.slug,
+      id: row.id,
+      type: row.type,
+      translit: (row.translit_text ?? "").replace(/\s*\n\s*/g, " / ").slice(0, 80),
+    });
+  }
+  const order = new Intl.Collator("en", { numeric: true });
+  const sites = [...bySite.values()].sort(
+    (a, b) =>
+      Number(a.site === null) - Number(b.site === null) ||
+      b.texts.length - a.texts.length ||
+      a.label.localeCompare(b.label)
+  );
+  for (const group of sites) group.texts.sort((a, b) => order.compare(a.id, b.id));
+  return { route: "texts", total: rows.length, sites };
 }
 
 /** Texts with the most signs: the ones worth reading. */
