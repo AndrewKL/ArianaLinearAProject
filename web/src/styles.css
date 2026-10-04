@@ -799,3 +799,20 @@ details.reading-detail:not([open]) {
   border-left: 0;
   font-size: 0.8rem;
 }
+
+/* A link that is the page's main action, drawn as the buttons are. */
+a.button {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+a.button:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.actions .status {
+  align-self: center;
+}

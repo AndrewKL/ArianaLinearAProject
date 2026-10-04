@@ -145,6 +145,13 @@ export function Home({ data }: { data: HomeData }) {
         is accepted. The script is undeciphered; nothing here is a translation of record.
       </p>
 
+      <p className="actions">
+        <a className="button" href={`${import.meta.env.BASE_URL}words/#lookup`}>
+          Search
+        </a>
+        <span className="status">Find a word by a proposed meaning, or by its signs.</span>
+      </p>
+
       {data.headline && <Headline item={data.headline} />}
 
       <dl className="stats">

@@ -66,6 +66,15 @@ export function Glossary({ data }: { data: GlossaryData }) {
       .map((m) => m.entry);
   }, [data.glossed, terms]);
 
+  // The same box searches the full index by signs, so a word with no
+  // proposed meaning is still found: "ku-ro", "kuro" and "ku ro" all match.
+  const signs = (text: string) => text.toLowerCase().replace(/[^a-z0-9*]+/g, "");
+  const typed = signs(query);
+  const indexed = useMemo(
+    () => (typed ? data.all.filter((word) => signs(word.form).includes(typed)) : data.all),
+    [data.all, typed]
+  );
+
   return (
     <article className="glossary">
       <h1>Words and proposed meanings</h1>
@@ -76,7 +85,7 @@ export function Glossary({ data }: { data: GlossaryData }) {
       </p>
 
       <form className="lookup" role="search" onSubmit={(event) => event.preventDefault()}>
-        <label htmlFor="lookup">Find a word by its proposed meaning, or by its signs</label>
+        <label htmlFor="lookup">Search words by a proposed meaning, or by their signs</label>
         <input
           id="lookup"
           type="search"
@@ -90,7 +99,7 @@ export function Glossary({ data }: { data: GlossaryData }) {
         {terms.length === 0
           ? `${data.glossed.length} words have a proposed meaning, the most firmly held first.`
           : shown.length === 0
-            ? `No proposed meaning mentions “${query.trim()}”. Most of the corpus has none: the full index is below.`
+            ? `No proposed meaning mentions “${query.trim()}”. Most words have none; words spelled that way are listed below.`
             : `${shown.length} of ${data.glossed.length} words match “${query.trim()}”.`}
       </p>
 
@@ -123,12 +132,12 @@ export function Glossary({ data }: { data: GlossaryData }) {
 
       <h2 id="all">Every word</h2>
       <p className="layer-note">
-        The {data.all.length.toLocaleString("en")} words of two or more signs that an editor has
-        divided off, in the order of their transliteration. The number is how many texts each
-        stands on. Most have no proposed meaning.
+        {typed
+          ? `${indexed.length.toLocaleString("en")} of ${data.all.length.toLocaleString("en")} words contain the signs “${query.trim()}”.`
+          : `The ${data.all.length.toLocaleString("en")} words of two or more signs that an editor has divided off, in the order of their transliteration. The number is how many texts each stands on. Most have no proposed meaning.`}
       </p>
       <ul className="word-index">
-        {data.all.map((word) => (
+        {indexed.map((word) => (
           <li key={word.slug}>
             <a href={`${base}words/${word.slug}/`}>{word.form}</a>
             {word.texts > 1 && <span className="count"> {word.texts}</span>}
