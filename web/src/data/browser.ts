@@ -64,8 +64,3 @@ export function openDatabase(base = import.meta.env.BASE_URL): Promise<Db> {
   })();
   return loading;
 }
-
-export const databaseBytes = async (base = import.meta.env.BASE_URL) => {
-  const head = await fetch(`${base}data/web.db.gz`, { method: "HEAD" });
-  return Number(head.headers.get("content-length") ?? 0);
-};

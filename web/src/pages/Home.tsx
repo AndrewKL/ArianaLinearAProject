@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import type { Featured, HomeData } from "../data/types";
+import type { BestUnderstood, Featured, HomeData } from "../data/types";
 
 /**
  * Proves the second data path: the same database, queried in the browser.
  * The prerendered content above it came from the same file read in Node.
  */
-function BrowserQuery() {
+function BrowserQuery({ bytes }: { bytes: number | null }) {
   const [state, setState] = useState<{ status: string; rows?: { site: string; n: number }[] }>({
     status: "idle",
   });
@@ -45,7 +45,9 @@ function BrowserQuery() {
       </button>
       <p className="status">
         {state.status === "idle"
-          ? "Loads web.db (322 KB gzipped) into SQLite compiled to WebAssembly, then asks where ja-sa-sa-ra-me occurs."
+          ? `Loads web.db${
+              bytes ? ` (${Math.round(bytes / 1024)} KB gzipped)` : ""
+            } into SQLite compiled to WebAssembly, then asks where ja-sa-sa-ra-me occurs.`
           : state.status}
       </p>
       {state.rows && (
@@ -94,6 +96,41 @@ function Headline({ item }: { item: Featured }) {
         )}
       </p>
     </aside>
+  );
+}
+
+/**
+ * How far Linear A can actually be read today, on the tablet where that is
+ * furthest. The claim is deliberately small: these words are known to name
+ * things in a list, and each says how firmly, and on whose word.
+ */
+function BestUnderstoodPanel({ item }: { item: BestUnderstood }) {
+  return (
+    <section className="best-understood">
+      <h2>The best-understood tablet</h2>
+      <p>
+        {item.glossed.length} of the {item.words} words on{" "}
+        <a href={`${import.meta.env.BASE_URL}texts/${item.slug}/`}>{item.id}</a>
+        {item.site ? `, from ${item.site},` : ""} have a proposed meaning — more different words
+        than on any other tablet. This is about as far as Linear A can be read: what kind of thing
+        a word names, from where it stands in a list, and not yet which thing.
+      </p>
+      <ul className="readings">
+        {item.glossed.map(({ form, glyphs, reading }) => (
+          <li className={`reading ${reading.confidence}`} key={form}>
+            {glyphs && (
+              <span className="word-glyphs" aria-hidden="true">
+                {glyphs}
+              </span>
+            )}
+            <span className="word-form">{form}</span>
+            <span className="gloss">{reading.gloss}</span>
+            <span className="confidence">{reading.confidence.replace("-", " ")}</span>
+            <span className="attribution">— {reading.sourceLabel}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -148,8 +185,10 @@ export function Home({ data }: { data: HomeData }) {
         <a href={`${import.meta.env.BASE_URL}texts/`}>All texts, by findspot →</a>
       </p>
 
+      {data.bestUnderstood && <BestUnderstoodPanel item={data.bestUnderstood} />}
+
       <h2>SQLite in your browser</h2>
-      <BrowserQuery />
+      <BrowserQuery bytes={data.databaseBytes} />
 
       <p className="provenance">
         Built from corpus <code>{s.upstreamCommit}</code>.

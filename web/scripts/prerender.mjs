@@ -9,7 +9,7 @@
  * Reads the same web.db the browser will later fetch, through node:sqlite.
  */
 
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -66,6 +66,8 @@ for (const route of routes()) {
     console.warn(`no data for ${route}, skipped`);
     continue;
   }
+  // The home page states the download size; measure the file that ships.
+  if (data.route === "home" && existsSync(DB + ".gz")) data.databaseBytes = statSync(DB + ".gz").size;
   const html = template
     .replace("<!--app-title-->", escapeHtml(server.title(data)))
     .replace("<!--app-html-->", server.render(data))

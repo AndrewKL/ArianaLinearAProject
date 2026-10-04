@@ -4,6 +4,7 @@
  */
 
 import type {
+  BestUnderstood,
   DatabaseSummary,
   Db,
   Featured,
@@ -419,7 +420,7 @@ export function featuredTexts(db: Db, limit = 8) {
          FROM inscriptions i
          JOIN (SELECT inscription_id, sum(n_signs) total FROM runs GROUP BY inscription_id) r
            ON r.inscription_id = i.id
-        WHERE i.translit_text IS NOT NULL AND i.type = 'stone_vessel'
+        WHERE i.translit_text IS NOT NULL AND i.type IN ('stone_vessel', 'libation_table')
         ORDER BY r.total DESC LIMIT ?`,
       [limit]
     )
@@ -429,6 +430,33 @@ export function featuredTexts(db: Db, limit = 8) {
       site: r.site,
       translit: r.translit_text.split("\n")[0].slice(0, 80),
     }));
+}
+
+/**
+ * The tablet with the most distinct words that have a reading of their own.
+ * Distinct, and exact: a tablet that repeats ku-ro, or merely contains a
+ * glossed sequence inside a longer word, is not better understood for it.
+ */
+export function bestUnderstoodTablet(db: Db): BestUnderstood | null {
+  const row = db.all<{ slug: string }>(
+    `SELECT i.slug
+       FROM words w JOIN inscriptions i ON i.id = w.inscription_id
+      WHERE i.type = 'tablet'
+        AND EXISTS (SELECT 1 FROM reading_forms rf WHERE rf.key = w.key)
+      GROUP BY i.id
+      ORDER BY count(DISTINCT w.key) DESC, i.id
+      LIMIT 1`
+  )[0];
+  const page = row && getTextPage(db, row.slug);
+  if (!page) return null;
+  const seen = new Set<string>();
+  const glossed = page.words.flatMap((word) => {
+    const reading = word.readings.find((r) => r.scope === "exact");
+    if (!reading || seen.has(word.key)) return [];
+    seen.add(word.key);
+    return [{ form: word.form, glyphs: word.glyphs, reading }];
+  });
+  return { slug: page.slug, id: page.id, site: page.place?.label ?? page.site, words: page.words.length, glossed };
 }
 
 /** Tables the shipped database contains, in the order the page lists them. */
@@ -475,6 +503,18 @@ export function getDatabaseSummary(db: Db): DatabaseSummary {
            WHERE instr(' ' || w.key || ' ', ' ' || rf.key || ' ') > 0)`
     ),
     totalFaces: one("SELECT count(DISTINCT inscription_id) n FROM words"),
+    tablets: one(
+      `SELECT count(DISTINCT w.inscription_id) n
+         FROM words w JOIN inscriptions i ON i.id = w.inscription_id
+        WHERE i.type = 'tablet' AND EXISTS
+         (SELECT 1 FROM reading_forms rf
+           WHERE instr(' ' || w.key || ' ', ' ' || rf.key || ' ') > 0)`
+    ),
+    totalTablets: one(
+      `SELECT count(DISTINCT w.inscription_id) n
+         FROM words w JOIN inscriptions i ON i.id = w.inscription_id
+        WHERE i.type = 'tablet'`
+    ),
   };
 
   return {

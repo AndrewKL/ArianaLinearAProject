@@ -675,3 +675,12 @@ button.linkish {
   gap: 0.25rem 1rem;
   font-size: 0.9rem;
 }
+
+/* The home page's best-understood tablet: a word, then what is claimed of it. */
+.best-understood .reading {
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.best-understood .word-form {
+  min-width: 11ch;
+}

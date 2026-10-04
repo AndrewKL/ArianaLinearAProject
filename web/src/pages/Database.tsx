@@ -87,6 +87,13 @@ export function Database({ data }: { data: DatabaseSummary }) {
             <small className="pct"> {pct(c.faces, c.totalFaces)}</small>
           </dd>
         </div>
+        <div>
+          <dt>tablets touched</dt>
+          <dd>
+            {c.tablets.toLocaleString()} <small>of {c.totalTablets.toLocaleString()}</small>
+            <small className="pct"> {pct(c.tablets, c.totalTablets)}</small>
+          </dd>
+        </div>
       </dl>
       <p className="layer-note">
         Linear A is undeciphered. Most of those proposals are contested, and several of them

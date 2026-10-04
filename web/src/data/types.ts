@@ -112,10 +112,25 @@ export interface Stats {
   upstreamCommit: string;
 }
 
+/**
+ * The tablet on which the most different words have a proposed meaning. It is
+ * found by a query, not named in the code, so it changes if the readings do.
+ */
+export interface BestUnderstood {
+  slug: string;
+  id: string;
+  site: string | null;
+  words: number;
+  glossed: { form: string; glyphs: string; reading: Reading }[];
+}
+
 export interface HomeData {
   route: "home";
   stats: Stats;
+  /** Size of web.db.gz as shipped, filled in by the prerender step. */
+  databaseBytes: number | null;
   headline: Featured | null;
+  bestUnderstood: BestUnderstood | null;
   featured: { slug: string; id: string; site: string | null; translit: string }[];
 }
 
@@ -183,6 +198,8 @@ export interface DatabaseSummary {
     totalForms: number;
     faces: number;
     totalFaces: number;
+    tablets: number;
+    totalTablets: number;
   };
   sites: { located: number; total: number; withArticle: number };
   images: { files: number; faces: number };

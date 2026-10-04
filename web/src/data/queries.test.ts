@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
+import { bestUnderstoodTablet, getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
 import { openDatabase } from "./node.ts";
 
 test("coordinates go to the point itself", () => {
@@ -85,6 +85,16 @@ test("the index lists every text once, and each one has a page", { skip: !haveDb
   assert.equal(index.sites[0].site, "Haghia Triada");
 });
 
+test("the best-understood tablet is found, not named", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const best = bestUnderstoodTablet(db);
+  assert.ok(best);
+  assert.ok(best.glossed.length > 1 && best.glossed.length <= best.words);
+  // Each word once, and only readings of the word itself, never of a part.
+  assert.equal(new Set(best.glossed.map((g) => g.form)).size, best.glossed.length);
+  for (const g of best.glossed) assert.equal(g.reading.scope, "exact", g.form);
+});
+
 test("the database summary counts itself rather than being told", { skip: !haveDb }, () => {
   const db = openDatabase(DB);
   const s = getDatabaseSummary(db);
@@ -97,6 +107,7 @@ test("the database summary counts itself rather than being told", { skip: !haveD
   assert.ok(s.coverage.wordInstances <= s.coverage.totalWordInstances);
   assert.ok(s.coverage.forms <= s.coverage.totalForms);
   assert.ok(s.coverage.faces <= s.coverage.totalFaces);
+  assert.ok(s.coverage.tablets > 0 && s.coverage.tablets <= s.coverage.totalTablets);
 
   // A sound value can only come from a sign Linear B shares, so the
   // A-series categories must report none.

@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { App } from "./App";
 import {
+  bestUnderstoodTablet,
   featuredTexts,
   getDatabaseSummary,
   getStats,
@@ -18,7 +19,9 @@ export function pageData(db: Db, route: string): PageData | null {
     return {
       route: "home",
       stats: getStats(db),
+      databaseBytes: null, // the prerender step knows the file; this module does not
       headline: headlineTranslation(db),
+      bestUnderstood: bestUnderstoodTablet(db),
       featured: featuredTexts(db),
     };
   }
