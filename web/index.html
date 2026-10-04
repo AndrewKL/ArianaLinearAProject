@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title><!--app-title--></title>
     <!--app-head-->
-    <!-- Google tag (gtag.js) -->
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- Google tag (gtag.js): same GA4 property as www.andrewklong.com
+         (AndrewKL.github.io/_includes/tracking.html). -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-6W9SMS5BQ0"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -14,8 +16,6 @@
 
       gtag('config', 'G-6W9SMS5BQ0');
     </script>
-
-    <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
     <div id="root"><!--app-html--></div>
