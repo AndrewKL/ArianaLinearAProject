@@ -17,15 +17,15 @@ Cost: **S** is an hour or two, **M** is a day or two, **L** is a week or more.
 | 1 | Add numeral signs up into one number | S | found in review | yes |
 | 2 | A `/texts/` index and a sitemap: 290 of 298 text pages have no inbound link | S | found in review | yes |
 | 3 | Import Salgarella 2025, the first peer-reviewed source | S | ideas doc 3b | yes |
-| 4 | Show each reading's `basis` and `notes` | S | found in review | no |
-| 5 | Give pages to faces with 2–4 signs (adds the Arkalochori axes) | S | both | no |
+| 4 | Show each reading's `basis` and `notes` | S | found in review | yes |
+| 5 | Give pages to faces with 2–4 signs (adds the Arkalochori axes) | S | both | yes |
 | 6 | Per-page description, canonical URL and link-preview tags | S | found in review | yes |
 | 7 | Show the fields the database already has: findspot, scribe, other faces, conflicts | S | both | yes |
 | 8 | Home page: HT 31 panel, fix the libation list, drop the hardcoded size | S | both | yes |
 | 9 | Run the web unit tests in CI | S | found in review | yes |
-| 10 | Bring the docs back in line with what is deployed; settle the rights questions | S | found in review | no |
-| 11 | Glossary and per-word pages, then English lookup | M | ideas doc | no |
-| 12 | Famous-texts index driven by a `featured` list | M | ideas doc | no |
+| 10 | Bring the docs back in line with what is deployed; settle the rights questions | S | found in review | yes |
+| 11 | Glossary and per-word pages, then English lookup | M | ideas doc | yes |
+| 12 | Famous-texts index driven by a `featured` list | M | ideas doc | yes |
 | 13 | Markdown explainer pages (Phaistos Disc first) | M | ideas doc | no |
 | 14 | KU-RO arithmetic check and the ledger layout | M | both | no |
 | 15 | Global search | M | both | no |
