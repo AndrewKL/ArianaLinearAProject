@@ -16,18 +16,18 @@
     "test": "node --experimental-strip-types --test src/data/*.test.ts"
   },
   "dependencies": {
-    "@sqlite.org/sqlite-wasm": "3.53.4-build1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^22.20.4",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "http-server": "^14.1.1",
-    "marked": "^18.0.13",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.0"
+    "marked": "^18.4.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

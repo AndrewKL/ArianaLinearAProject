@@ -22,9 +22,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -37,7 +37,7 @@ jobs:
           echo "corpus=$(python3 -c 'from lineara import fetch; print(fetch.COMMIT[:12])')" >> "$GITHUB_OUTPUT"
           echo "images=$(python3 -c 'from lineara import images; print(images.COMMIT[:12])')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: data/upstream
           key: upstream-${{ steps.pins.outputs.corpus }}-${{ steps.pins.outputs.images }}
@@ -55,7 +55,7 @@ jobs:
       - name: Python tests
         run: python3 -m unittest discover -s tests
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -98,9 +98,10 @@ jobs:
           done
           node scripts/smoke.mjs "http://localhost:4173/${{ github.event.repository.name }}/?selftest"
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -114,4 +115,4 @@ jobs:
       id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
