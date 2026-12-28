@@ -94,6 +94,11 @@ at Palaikastro." That is an honest, informative answer, not an empty state.
 /about                    Data provenance, licences, how to cite, how to contribute
 ```
 
+The `/` headline quotes one whole-text translation. It is chosen only from
+the curated texts in `data/featured.csv` (the newest translation among them);
+a translation of any other text is shown on that text's own page and stays in
+the database, but is not promoted to the home page for being recent.
+
 `/words/ku-ro` and `/sources/…` are what make the site worth building. A
 translation claim is only checkable across the whole corpus, and these pages
 are that check. The news-story reader who lands on `/texts/io-za-2` can click

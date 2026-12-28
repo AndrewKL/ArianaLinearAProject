@@ -377,13 +377,20 @@ export function getContested(db: Db): ContestedData {
   };
 }
 
+/**
+ * The whole-text translation the home page leads with: the newest one among
+ * the curated texts (data/featured.csv). A translation outside that list is
+ * still shown on its own text page; it is not promoted to the front page
+ * merely for being recent.
+ */
 export function headlineTranslation(db: Db): Featured | null {
   const row = db.all<Record<string, any>>(
     `SELECT ${TRANSLATION_COLUMNS}, i.slug, i.id AS inscription_id, i.site, i.type
        FROM translations t
        JOIN sources s ON s.id = t.source_id
        JOIN inscriptions i ON i.id = t.inscription_id
-      ORDER BY coalesce(s.date, cast(s.year AS text)) DESC, t.id DESC
+       LEFT JOIN featured f ON f.inscription_id = i.id
+      ORDER BY (f.inscription_id IS NULL), coalesce(s.date, cast(s.year AS text)) DESC, t.id DESC
       LIMIT 1`
   )[0];
   if (!row) return null;
