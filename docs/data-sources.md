@@ -14,7 +14,7 @@ every build and is the one to trust if they drift.
 | lineara.xyz images | facsimile drawings and photographs | **downloaded**, pinned | © École Française d'Athènes |
 | Wikidata | findspot coordinates, Wikipedia titles | **queried once**, kept as `data/sites.csv` | CC0 |
 | Noto Sans Linear A | the font | **downloaded** | SIL OFL 1.1 |
-| Readings files | 39 proposed meanings | **hand-encoded** from the literature | ours, citing others |
+| Readings files | 82 proposed meanings | **hand-encoded** from the literature | ours, citing others |
 | Di Mino grammar PDF | one claim tested (`*301`) | **supplied by Andrew**, kept locally, gitignored | not recorded |
 | Younger's lexicon | the standard free reference | **unreachable** | n/a |
 | GORILA, RILA, SigLA site | the primary publications | **not obtainable** | copyright / CC BY-NC-SA |
@@ -78,18 +78,32 @@ Noto Sans Linear A 2.000, taken from the lineara.xyz repository. See
 
 ## Encoded by hand
 
-The five files in `readings/` are **compiled for this repository from the
-literature; none of them is a download.** Together they give 39 readings that
-attach 44 forms. That covers 39 of the corpus's 1,101 distinct forms (3.5%)
-and 134 of 1,740 word instances (7.7%).
+The thirteen files in `readings/` are **compiled for this repository from the
+literature; none of them is a download.** Together they give 82 readings that
+attach 87 forms. That covers 78 of the corpus's 1,101 distinct forms (7.1%)
+and 182 of 1,740 word instances (10.5%). (Counted the way the site links them:
+a reading key is a contiguous run of signs inside the word key.)
 
 | File | Basis | Fetched from |
 |---|---|---|
 | `conventional.json` | interpretations most discussions start from | none; see Younger below |
 | `linear-b-names.json` | Linear A words spelled like names on the Knossos tablets | none |
 | `ht-31-vessels.json` | the layout of tablet HT 31, checked against this database | none |
-| `salgarella-2025.json` | Salgarella's analysis of the libation formula (CUP 2025, Table 6, p. 46), the one peer-reviewed source | none; encoded from Andrew's notes on his own copy. **Footnote 74 is unchecked** |
+| `salgarella-2025.json` | Salgarella's analysis of the libation formula (CUP 2025, Table 6, p. 46), a peer-reviewed source | none; encoded from Andrew's notes on his own copy. **Footnote 74 is unchecked** |
+| `wola-2025.json` | *The Wor(l)ds of Linear A* (ed. Salgarella & Petrakis, AURA Supplement 15, Athens 2025, CC BY-NC-ND 4.0), ch. 2 (Davis, pp. 43-60) and ch. 6 (Nosch & Weilhartner, pp. 115-136): the offering formula, Valério's Diktaian reading, the wool logogram A 559; KU-RO from ch. 4 | the open-access PDF (nepub.lib.uoa.gr); 12 readings |
 | `schumann-2026.json` | Schümann's preprint on IO Za 2 (Zenodo, CC BY 4.0) | Zenodo metadata page and an Arkeonews report; **the preprint itself was not read in full** |
+| `schumann-tlza1-2026.json` | Schümann's preprint on TL Za 1 (Zenodo v1.1, 10.5281/zenodo.20698245) | the PDF; 6 readings, 1 translation |
+| `schumann-prza1-2026.json` | Schümann's preprint on PR Za 1 (Zenodo v2.5, 10.5281/zenodo.20402781) | the PDF; 3 readings, 1 translation |
+| `schumann-zazb3-2026.json` | Schümann's preprint on ZA Zb 3 (Zenodo v1.5, 10.5281/zenodo.20371447) | the PDF; 6 readings, 1 translation |
+| `schumann-htwc3006-2026.json` | Schümann's preprint on HT Wc 3006 (Zenodo v1.0, 10.5281/zenodo.20763011) | the PDF; 2 readings, 1 translation |
+| `schumann-koza1-2026.json` | Schümann's preprint on KO Za 1 (Zenodo v1.0, 10.5281/zenodo.20697918) | the PDF; 7 readings, 1 translation |
+| `schumann-crzf1-2026.json` | Schümann's preprint on CR (?)Zf 1 (Zenodo v1.2, 10.5281/zenodo.20404480) | the PDF; 5 readings, 1 translation |
+| `schumann-demeter-2026.json` | Schümann's preprint on I-DA-MA-TE and DA-MA-TE (Zenodo v1.3, 10.5281/zenodo.20465233) | the PDF; 2 readings, no whole-text translation |
+
+All seven newer Schümann files are the same Zenodo series as `schumann-2026.json`:
+CC BY 4.0, no peer review, one inscription each, and every gloss resting on the
+author's own phonetic values (A301 as JO, AB013 as ŽA) and on comparison with
+Old Lithuanian. All their readings are rated speculative.
 
 ## A third-party collection: the accounting edition (Goi 2026)
 

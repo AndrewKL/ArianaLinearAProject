@@ -1,0 +1,128 @@
+{
+  "source": {
+    "id": "wola-2025",
+    "author": "Ester Salgarella and Vassilis Petrakis (eds.)",
+    "year": 2025,
+    "title": "The Wor(l)ds of Linear A: Interdisciplinary Approaches to Documents and Inscriptions of a Cretan Bronze Age Script",
+    "url": "https://nepub.lib.uoa.gr/index.php/aura/article/view/2642",
+    "label": "WoLA 2025",
+    "kind": "book",
+    "peer_reviewed": true,
+    "reported_by": "read from the open-access PDF (AURA, NKUA Athens)",
+    "notes": "AURA Supplement 15 / ASASA(RAME) 1, Athens 2025, National and Kapodistrian University of Athens, CC BY-NC-ND 4.0. Papers from the online conference 'The Wor(l)ds of Linear A' (Cambridge, 24-26 May 2022); the front matter says an anonymous external reviewer read the final manuscript. Individual claims are attributed to their chapter and author in `basis`. Only two chapters offer word-level glosses: ch. 2 (Brent Davis, pp. 43-60) and ch. 6 (Marie-Louise Nosch and Jorg Weilhartner, pp. 115-136); ch. 4 (p. 79) is the source for KU-RO. The editors' preface credits a Scientific Committee and an external reviewer, so the volume is marked peer-reviewed, but peer review does not confirm each proposed meaning: Davis calls his glosses 'little more than guesses ... informed guesses' (p. 56). The textile logograms AB 54 (= Linear B *159 tela) and AB 164, also discussed in ch. 6, are not phonetic words and are not entered here."
+  },
+  "readings": [
+    {
+      "form": "a-ta-i-*301-wa-ja",
+      "source_form": "A-TA-I-*301-WA-JA",
+      "gloss": "gives",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Word 1 (verb) of the offering formula on the inscribed libation vessels and offering tables (pp. 53-56, table on the ritual ladle from Troullos). The same word with a prefix and suffix occurs on the pithos ZA Zb 3.2 (A-TA-I-*301-DE-KA), an administrative text, so the author argues it cannot mean 'dedicates' or 'offers' but something like 'gives', following Duhoux 1989, 86-87, 90 (p. 53).",
+      "notes": "Davis (p. 56) says the proposed meanings of the formula are 'little more than guesses ... at least informed guesses'."
+    },
+    {
+      "form": "o-su-qa-re",
+      "source_form": "O-SU-QA-RE",
+      "gloss": "Osuqare (the dedicant's name)",
+      "kind": "anthroponym",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Word 2 (subject) of the offering formula on the ritual ladle from Troullos; it is different on every vessel, so it is taken as the name of the person giving (p. 53)."
+    },
+    {
+      "form": "ja-su-ma-tu",
+      "source_form": "JA-SU-MA-TU",
+      "gloss": "Jasumatu (the giver's name)",
+      "kind": "anthroponym",
+      "confidence": "speculative",
+      "proposed_on": "SY Za 2",
+      "basis": "Word 2 (subject) of the offering formula on the offering table from Kato Syme, in the slot where TL Za 1 has O-SU-QA-RE (p. 54)."
+    },
+    {
+      "form": "ja-sa-sa-ra-me",
+      "source_form": "JA-SA-SA-RA-ME",
+      "gloss": "an offering (a gift, a dedication)",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Word 3 (object) of the offering formula; on SY Za 2 it is replaced by the ideogram for olives, so it is taken as a general term for what is given (p. 55)."
+    },
+    {
+      "form": "u-na-ka-na-si",
+      "source_form": "U-NA-KA-NA-SI",
+      "gloss": "requesting, praying for",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Word 4 of the offering formula; on SY Za 2 the ideogram for olive oil follows it, so it is taken as naming the request (p. 56)."
+    },
+    {
+      "form": "i-pi-na-ma",
+      "source_form": "I-PI-NA-MA",
+      "gloss": "a favour, a blessing",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Word 5 of the offering formula; on SY Za 2 the ideogram for olive oil stands in its place, so it is taken as what is requested (pp. 55-56)."
+    },
+    {
+      "form": "si-ru-te",
+      "source_form": "SI-RU-TE",
+      "gloss": "divine",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Word 6 of the offering formula, taken as an adjective of I-PI-NA-MA, on the model of A-JA after the oil ideogram on SY Za 2 (p. 56)."
+    },
+    {
+      "form": "a-ja",
+      "source_form": "A-JA",
+      "gloss": "much",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "SY Za 2",
+      "basis": "Follows the ideogram for olive oil on the offering table from Kato Syme and is taken as an adjective 'much' modifying it (p. 55)."
+    },
+    {
+      "form": "a-di-ki-te-te",
+      "source_form": "A-DI-KI-TE-TE",
+      "gloss": "Diktaian (of the Diktaian lord or sanctuary)",
+      "kind": "epithet",
+      "confidence": "debated",
+      "proposed_on": "PK Za 11",
+      "basis": "Reports Valerio's 2007 analysis: prefixes and suffixes stripped, the word reconstructs to DI-KI-TA, the pre-Classical form of Dikte, the mountain on Crete; with DU-PU2-RE the phrase on the Petsofas offering tables was rendered 'to/for the Diktaian lord' (pp. 49-50).",
+      "notes": "Davis says the interpretation was widely embraced (p. 50), but Valerio himself later withdrew the Anatolian comparanda for DU-PU2-RE and now prefers 'to/for the Diktaian sanctuary' (p. 50). The reading of the first word as 'Diktaian' is the part Davis builds on (p. 57)."
+    },
+    {
+      "form": "du-pu2-re",
+      "source_form": "DU-PU2-RE (DU-BU-RE)",
+      "gloss": "lord (2007); later: shrine, sanctuary",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "HT Zb 160",
+      "basis": "Second word of the phrase A-DI-KI-TE-TE DU-PU2-RE on the Petsofas offering tables (pp. 49-50). Valerio 2007 compared it with Anatolian words for a ruler ('lord'); he later withdrew those comparanda (Valerio 2015) and compared the word with 'labyrinth' (Valerio 2017a), giving 'to/for the Diktaian sanctuary' (p. 50).",
+      "notes": "Davis provisionally transliterates PU2 as BU (p. 49); the offering tables are written DU-BU-RE, the corpus writes du-pu2-re."
+    },
+    {
+      "form": "ma-ru",
+      "source_form": "A 559 (MA+RU)",
+      "gloss": "wool (the Minoan word written by the logogram A 559)",
+      "kind": "lexical",
+      "confidence": "widely-accepted",
+      "proposed_on": "PH 3a",
+      "basis": "The Linear A logogram A 559 is composed of two syllabic signs, AB 80 + AB 26; read with the Linear B values they spell MA-RU, likely the Minoan word for wool, which seems to survive in Greek μαλλός (p. 122). A 559 is the ancestor of the Linear B wool logogram *145 lana; it is attested at PH 3a.1-3, HT 12.4, HT 24a.1-5 and KH 43.1 (pp. 122, 131).",
+      "notes": "The authors hedge ('probably made up of two syllabic signs ... likely to represent the Minoan word for wool', p. 122); the wool value of the logogram restates the Linear B *145 lana correspondence. The spelling ma-ru also occurs as a word on HT 117a, which is a different attestation."
+    },
+    {
+      "form": "ku-ro",
+      "source_form": "KU-RO",
+      "gloss": "total",
+      "kind": "accounting",
+      "confidence": "widely-accepted",
+      "proposed_on": "HT 13",
+      "basis": "Ch. 4 (Hogan), p. 79: the sign-group KU-RO, 'which is commonly agreed to have the meaning total', citing Duhoux 2011; the same table states that KU-RO follows the total of other entries (Table 4.8, p. 86, HT 13)."
+    }
+  ]
+}

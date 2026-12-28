@@ -229,9 +229,20 @@ The seed files include:
 - `readings/schumann-2026.json`: the ten glosses from the IO Za 2 preprint,
   as reported by Arkeonews. All are marked speculative, and the source is
   marked not peer-reviewed.
+- `readings/schumann-*-2026.json` (seven files): Schümann's other preprints in
+  the same Zenodo series (TL Za 1, PR Za 1, ZA Zb 3, HT Wc 3006, KO Za 1,
+  CR (?)Zf 1, and one on I-DA-MA-TE), each read from the PDF. Same author,
+  same method, all readings speculative; each carries a whole-text translation
+  except the I-DA-MA-TE one.
 - `readings/salgarella-2025.json`: Salgarella's analysis of the libation
   formula as verb, dedicant and object, from a peer-reviewed book. The glosses
   are still marked speculative: the rating is of the claim, not the source.
+- `readings/wola-2025.json`: *The Wor(l)ds of Linear A* (AURA Supplement 15,
+  Athens 2025), a peer-reviewed edited volume. Davis (ch. 2) reads the offering
+  formula as verb, giver, object and request and reports Valério on
+  A-DI-KI-TE-TE; Nosch & Weilhartner (ch. 6) read the wool logogram A 559 as
+  MA-RU. They say themselves that the formula glosses are "informed guesses",
+  so those are rated speculative.
 
 ## Claims from a scholarly collection
 

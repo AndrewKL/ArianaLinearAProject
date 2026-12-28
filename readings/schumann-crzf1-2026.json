@@ -1,0 +1,74 @@
+{
+  "source": {
+    "id": "schumann-crzf1-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-05-27",
+    "title": "The Inscription of the Golden Hairpin CRZf1 in Linear A — A fully understandable Linear A text and its linguistic classification",
+    "url": "https://doi.org/10.5281/zenodo.20404480",
+    "label": "Schümann 2026 (CRZf1)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v1.2 (Zenodo PDF)",
+    "notes": "Zenodo preprint v1.2, CC BY 4.0, no peer review indicated. Glosses rest on an Indo-European 'speaking object' analysis with comparison chiefly from Lithuanian, Slavic and Anatolian; the author himself calls it a proposed decipherment. Check the preprint before citing."
+  },
+  "translations": [
+    {
+      "inscription": "CR (?)Zf1",
+      "text": "By my hand you are artfully woven — for my girl, as this present bridal gift, for solemn dedication.",
+      "notes": "The author's translation; an alternative literary rendering is 'By my hand you are woven: for my girl, this present bridal gift, for ceremonial dedication.' Linear A is undeciphered: this is one proposal, not a translation of record."
+    }
+  ],
+  "readings": [
+    {
+      "form": "a-ma-wa-si",
+      "source_form": "A-MA-WA-SI",
+      "gloss": "by my hand you are woven",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "CR (?)Zf1",
+      "basis": "A-MA 'by me / through my hand' + WA-SI 'you are woven', the stem WA compared with the Indo-European root for 'to wind, weave' (Latin viere, Lithuanian vỳti).",
+      "notes": "Places the text in the Indo-European 'speaking object' tradition."
+    },
+    {
+      "form": "ka-ni-ja-mi",
+      "source_form": "KA-NI-JA-MI",
+      "gloss": "for my girl",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "CR (?)Zf1",
+      "basis": "KA-NI-JA 'girl' (Indo-European root *ǵʰwen-) + enclitic -MI, taken as a dative-possessive 'for the girl to me'.",
+      "notes": ""
+    },
+    {
+      "form": "i-ja",
+      "source_form": "I-JA",
+      "gloss": "this here present",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "CR (?)Zf1",
+      "basis": "Proximal deictic from the Indo-European stem *i- / *ei-, also taken as relative-anaphoric.",
+      "notes": "Older interpretations took it simply as 'this'."
+    },
+    {
+      "form": "qa-ki-se-nu-ti",
+      "source_form": "QA-KI-SE-NU-TI",
+      "gloss": "bridal gift",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "CR (?)Zf1",
+      "basis": "QA-KI compared with Old Lithuanian kàkti 'to give'; SE-NU-TI compared with Slavic words for becoming engaged.",
+      "notes": "Alternative gloss: 'engagement gift'."
+    },
+    {
+      "form": "a-ta-de",
+      "source_form": "A-TA-DE",
+      "gloss": "for solemn dedication",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "CR (?)Zf1",
+      "basis": "Concluding dedicatory formula, connected with Old Lithuanian atãdosis 'gift, dedication, offering'.",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "source": {
+    "id": "schumann-htwc3006-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-06-19",
+    "title": "The Linear A Inscription HT Wc 3006 - An Administrative Roundel from Haghia Triada",
+    "url": "https://doi.org/10.5281/zenodo.20763011",
+    "label": "Schümann 2026 (HT Wc 3006)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v1.0 (Zenodo PDF)",
+    "notes": "Zenodo preprint v1.0, CC BY 4.0, no peer review indicated. Requires reading Bennett sign A314 as BA (the author's own value; the corpus gives it none), and compares the words with Old Lithuanian. The 'two' of the translation rests on the roundel's two seal impressions and on a dual morphology. Check the preprint before citing."
+  },
+  "translations": [
+    {
+      "inscription": "HT Wc 3006",
+      "text": "\"female slaves for cleaning\" (x2)",
+      "notes": "The author's translation; the 'two' comes from the two seal impressions on the roundel and from reading WA-O-MI as a dual. Depends on reading sign A314 as BA (the author's own value). Linear A is undeciphered: this is one proposal, not a translation of record."
+    }
+  ],
+  "readings": [
+    {
+      "form": "wa-o-mi",
+      "source_form": "WA-O-MI",
+      "gloss": "(a pair) for cleaning",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "HT Wc 3006",
+      "basis": "Instrumental dual, compared with Old Lithuanian vókti 'to gather, collect, tidy up, clean'; the dual agrees with the two seal impressions.",
+      "notes": "Gloss in the translation: 'for cleaning'."
+    },
+    {
+      "form": "ra-*314-ra",
+      "source_form": "RA-BA-RA",
+      "gloss": "female slaves",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "HT Wc 3006",
+      "basis": "Stem RA-BA + plural -RA; compared with Old Lithuanian rabà 'female slave, female servant'.",
+      "notes": "Requires reading sign A314 as BA (the author's own value; the corpus prints it *314)."
+    }
+  ]
+}
