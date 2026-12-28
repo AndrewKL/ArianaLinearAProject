@@ -1,3 +1,4 @@
+import csv
 import json
 import sqlite3
 import tempfile
@@ -338,6 +339,157 @@ class FeaturedTest(unittest.TestCase):
     def test_a_missing_file_is_not_fatal(self):
         self.assertEqual(builder.load_featured(
             self.conn, Path(self.dir.name, "none.csv"), warn=lambda _m: None), 0)
+
+
+class AccountingTest(unittest.TestCase):
+    """The accounting collection's claims and contested questions.
+
+    Each claim must keep both attributions — the collection and the scholar —
+    and the document id the collection uses must resolve to corpus faces.
+    """
+
+    COLLECTION = {"id": "c", "author": "A. Collector", "title": "A collection",
+                  "version": "0.1", "year": 2026, "url": "https://example.org/x",
+                  "licence": "CC BY 4.0", "peer_reviewed": False}
+    CLAIM = {"doc_id": "HT110", "author": "M. Scholar", "short_ref": "Scholar 2012",
+             "pages": "p. 15", "via": "", "topic": "totals",
+             "paraphrase_en": "A paraphrase.", "first_hand": "yes", "our_point": "7"}
+    ISSUE = {"issue_id": "I_one", "question": "Which value?",
+             "positions": "1/5 (Scholar 2012) vs 1/6 (Other 2014)",
+             "documents": "HT110; HT13 and all documents like it",
+             "sources": "Scholar 2012; Other 2014"}
+    BIB = {"short_ref": "Scholar 2012", "full_ref": "Scholar, M. (2012), A Book.",
+           "doi_or_url": "https://example.org/book", "access": "", "read_by_us": "",
+           "licence_note": "cited, not reproduced"}
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name)
+        self.fresh()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def fresh(self):
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.executescript(builder.SCHEMA)
+        for iid in ("HT 13", "HT 110a", "HT 110b", "HT 123+124a"):
+            self.conn.execute("INSERT INTO inscriptions (id) VALUES (?)", (iid,))
+
+    def write(self, name, rows, fields):
+        with open(self.path / name, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            for row in rows:
+                w.writerow(row)
+
+    def load(self, claims=None, issues=None, collection=None, bib=None):
+        self.fresh()
+        (self.path / "collection.json").write_text(
+            json.dumps(collection if collection is not None else self.COLLECTION), encoding="utf-8")
+        self.write("claims.csv", claims if claims is not None else [self.CLAIM],
+                   list(self.CLAIM) + ["paraphrase_it", "origin"])
+        self.write("contested.csv", issues if issues is not None else [self.ISSUE],
+                   list(self.ISSUE))
+        self.write("sources.csv", bib if bib is not None else [self.BIB], list(self.BIB))
+        notes = []
+        n = builder.load_accounting(self.conn, self.path, warn=notes.append)
+        return n, notes
+
+    def test_a_claim_loads_with_both_attributions_and_its_faces(self):
+        n, _ = self.load()
+        self.assertEqual(n, 2)  # one claim and one contested question
+        row = self.conn.execute(
+            "SELECT collection_id, doc_id, author, short_ref, pages, topic, paraphrase, first_hand"
+            " FROM claims").fetchone()
+        self.assertEqual(row, ("c", "HT110", "M. Scholar", "Scholar 2012", "p. 15",
+                               "totals", "A paraphrase.", "yes"))
+        faces = [r[0] for r in self.conn.execute(
+            "SELECT inscription_id FROM claim_faces ORDER BY inscription_id")]
+        self.assertEqual(faces, ["HT 110a", "HT 110b"])
+        col = self.conn.execute("SELECT author, url, licence, peer_reviewed FROM collections").fetchone()
+        self.assertEqual(col, ("A. Collector", "https://example.org/x", "CC BY 4.0", 0))
+
+    def test_a_via_credit_is_kept(self):
+        claim = dict(self.CLAIM, via="First Author 1950")
+        self.load(claims=[claim])
+        self.assertEqual(self.conn.execute("SELECT via FROM claims").fetchone()[0],
+                         "First Author 1950")
+
+    def test_rejects_an_unknown_document(self):
+        with self.assertRaises(builder.AccountingError):
+            self.load(claims=[dict(self.CLAIM, doc_id="HT9999")])
+
+    def test_rejects_a_bad_first_hand_flag(self):
+        with self.assertRaises(builder.AccountingError):
+            self.load(claims=[dict(self.CLAIM, first_hand="maybe")])
+
+    def test_rejects_a_claim_without_a_paraphrase_or_author(self):
+        for field in ("paraphrase_en", "author", "short_ref", "topic", "doc_id"):
+            with self.assertRaises(builder.AccountingError):
+                self.load(claims=[dict(self.CLAIM, **{field: ""})])
+
+    def test_contested_question_resolves_documents_from_free_text(self):
+        self.load()
+        row = self.conn.execute("SELECT question, positions, sources FROM contested").fetchone()
+        self.assertEqual(row[0], "Which value?")
+        faces = [r[0] for r in self.conn.execute(
+            "SELECT inscription_id FROM contested_faces ORDER BY inscription_id")]
+        self.assertEqual(faces, ["HT 110a", "HT 110b", "HT 13"])
+
+    def test_rejects_a_duplicate_issue(self):
+        with self.assertRaises(builder.AccountingError):
+            self.load(issues=[self.ISSUE, self.ISSUE])
+
+    def test_rejects_an_issue_with_no_known_document(self):
+        with self.assertRaises(builder.AccountingError):
+            self.load(issues=[dict(self.ISSUE, documents="nowhere")])
+
+    def test_bibliography_loads(self):
+        self.load()
+        row = self.conn.execute("SELECT short_ref, full_ref, url FROM bibliography").fetchone()
+        self.assertEqual(row, ("Scholar 2012", "Scholar, M. (2012), A Book.",
+                               "https://example.org/book"))
+
+    def test_a_missing_collection_is_not_fatal(self):
+        self.assertEqual(builder.load_accounting(
+            self.conn, self.path / "none", warn=lambda _m: None), 0)
+
+
+@unittest.skipUnless(builder.DB_PATH.exists(), "run `python3 -m lineara build` first")
+class AccountingDataTest(unittest.TestCase):
+    """The shipped collection: every claim and question reaches a face."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.conn = sqlite3.connect(str(builder.DB_PATH))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.conn.close()
+
+    def test_every_claim_is_attributed_and_reaches_a_face(self):
+        total = self.conn.execute("SELECT count(*) FROM claims").fetchone()[0]
+        self.assertGreaterEqual(total, 950)
+        orphan = self.conn.execute(
+            """SELECT count(*) FROM claims c WHERE NOT EXISTS
+                 (SELECT 1 FROM claim_faces f WHERE f.claim_id = c.id)""").fetchone()[0]
+        self.assertEqual(orphan, 0)
+        # Both attributions are present on every row: the collection and the
+        # original scholar's reference.
+        missing = self.conn.execute(
+            """SELECT count(*) FROM claims c
+                LEFT JOIN collections col ON col.id = c.collection_id
+                WHERE col.id IS NULL OR c.author = '' OR c.short_ref = ''""").fetchone()[0]
+        self.assertEqual(missing, 0)
+
+    def test_every_contested_question_has_faces_and_a_collection(self):
+        issues = self.conn.execute("SELECT count(*) FROM contested").fetchone()[0]
+        self.assertGreaterEqual(issues, 8)
+        bare = self.conn.execute(
+            """SELECT count(*) FROM contested k WHERE NOT EXISTS
+                 (SELECT 1 FROM contested_faces f WHERE f.issue_id = k.issue_id)""").fetchone()[0]
+        self.assertEqual(bare, 0)
 
 
 @unittest.skipUnless(builder.DB_PATH.exists(), "run `python3 -m lineara build` first")

@@ -4,6 +4,7 @@ import {
   bestUnderstoodTablet,
   famousTexts,
   featuredTexts,
+  getContested,
   getDatabaseSummary,
   getStats,
   getTextIndex,
@@ -32,6 +33,7 @@ export function pageData(db: Db, route: string): PageData | null {
   }
   if (route === "/about/") return null; // built by aboutData; it needs no database
   if (route === "/database/") return getDatabaseSummary(db);
+  if (route === "/contested/") return getContested(db);
   if (route === "/texts/") return getTextIndex(db);
   if (route === "/words/") return getGlossary(db);
   const word = /^\/words\/([^/]+)\/$/.exec(route);
@@ -59,6 +61,7 @@ export function title(data: PageData): string {
   if (data.route === "about") return "Who were the Minoans? — The Ariana Project";
   if (data.route === "database") return "What is in the database — The Ariana Project";
   if (data.route === "texts") return "All texts — The Ariana Project";
+  if (data.route === "contested") return "Contested questions — The Ariana Project";
   if (data.route === "notfound") return "Page not found — The Ariana Project";
   if (data.route === "words") return "Words and proposed meanings — The Ariana Project";
   if (data.route === "word") return `${data.word.form} — The Ariana Project`;
@@ -95,6 +98,9 @@ export function description(data: PageData): string {
   }
   if (data.route === "texts") {
     return `All ${data.total.toLocaleString("en")} Linear A texts long enough to read, grouped by findspot, each transliterated sign by sign with the meanings proposed for its words.`;
+  }
+  if (data.route === "contested") {
+    return `${data.issues.length} questions the sources leave open about Linear A's accounting documents: each competing value with the scholars who hold it and the texts it touches. No side is chosen here.`;
   }
   if (data.route === "notfound") return "There is no page at this address.";
   if (data.route === "words") {

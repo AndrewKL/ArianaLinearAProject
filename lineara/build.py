@@ -13,6 +13,12 @@ DB_PATH = ROOT / "lineara.db"
 READINGS_DIR = ROOT / "readings"
 SITES_CSV = ROOT / "data" / "sites.csv"
 FEATURED_CSV = ROOT / "data" / "featured.csv"
+ACCOUNTING_DIR = ROOT / "data" / "accounting"
+COLLECTION_JSON = "collection.json"
+ACCOUNTING_CSV = "claims.csv"
+CONTESTED_CSV = "contested.csv"
+BIBLIOGRAPHY_CSV = "sources.csv"
+FIRST_HAND = ("yes", "no", "ours")
 
 CONFIDENCE = ("established", "widely-accepted", "debated", "speculative")
 # What a site's point marks: the excavated site, the settlement it lies in, or
@@ -156,6 +162,79 @@ CREATE TABLE reading_forms (
 );
 CREATE INDEX reading_forms_key ON reading_forms(key);
 
+-- A scholarly collection we take claims from: who compiled it and how to cite
+-- it. Each claim is attributed to the collection and to the scholar whose
+-- claim it is; both names go on the page.
+CREATE TABLE collections (
+    id TEXT PRIMARY KEY,          -- goi-2026-accounting
+    author TEXT NOT NULL,
+    title TEXT NOT NULL,
+    version TEXT,
+    year INTEGER,
+    date TEXT,
+    url TEXT,                     -- DOI link
+    doi TEXT,
+    licence TEXT,
+    peer_reviewed INTEGER,        -- 1, 0, or NULL when not applicable
+    note TEXT
+);
+
+-- Scholars' statements about a document, paraphrased and collected in an
+-- edition. `collection_id` is the collection; `author`, `short_ref` and
+-- `pages` are the original scholar; `via` names the original author when the
+-- claim is reported second-hand. Not a reading: no gloss, no confidence.
+CREATE TABLE claims (
+    id INTEGER PRIMARY KEY,
+    collection_id TEXT NOT NULL REFERENCES collections(id),
+    doc_id TEXT NOT NULL,         -- the collection's document id (HT110 ...)
+    author TEXT NOT NULL,
+    short_ref TEXT NOT NULL,      -- as the collection cites it (Montecchi 2012)
+    pages TEXT,                   -- page(s) in that work
+    via TEXT,                     -- original author, when reported by someone else
+    topic TEXT NOT NULL,          -- classifies, metrology, totals, interpretation ...
+    paraphrase TEXT NOT NULL,     -- the collection's English paraphrase
+    first_hand TEXT NOT NULL CHECK (first_hand IN ('yes','no','ours')),
+    collection_point TEXT         -- the collection's own numbered note
+);
+CREATE INDEX claims_doc ON claims(doc_id);
+
+-- The corpus faces a claim's document id stands for. A document may cover
+-- more than one face (HT110 -> HT 110a, HT 110b).
+CREATE TABLE claim_faces (
+    claim_id INTEGER NOT NULL REFERENCES claims(id),
+    inscription_id TEXT NOT NULL REFERENCES inscriptions(id),
+    PRIMARY KEY (claim_id, inscription_id)
+);
+CREATE INDEX claim_faces_inscription ON claim_faces(inscription_id);
+
+-- Questions the sources leave open, as the collection records them: the
+-- competing positions, each with its source, and the documents affected.
+CREATE TABLE contested (
+    issue_id TEXT PRIMARY KEY,
+    collection_id TEXT NOT NULL REFERENCES collections(id),
+    sort INTEGER,                 -- order in the collection's file
+    question TEXT NOT NULL,
+    positions TEXT NOT NULL,
+    sources TEXT NOT NULL
+);
+CREATE TABLE contested_faces (
+    issue_id TEXT NOT NULL REFERENCES contested(issue_id),
+    inscription_id TEXT NOT NULL REFERENCES inscriptions(id),
+    PRIMARY KEY (issue_id, inscription_id)
+);
+CREATE INDEX contested_faces_inscription ON contested_faces(inscription_id);
+
+-- The collection's bibliography: the short references its claims and
+-- contested questions cite, with the full reference and where to read it.
+CREATE TABLE bibliography (
+    collection_id TEXT NOT NULL REFERENCES collections(id),
+    short_ref TEXT NOT NULL,
+    full_ref TEXT,
+    url TEXT,
+    licence_note TEXT,
+    PRIMARY KEY (collection_id, short_ref)
+);
+
 -- Editorial words and mechanical runs in one place, with site/type for context.
 CREATE VIEW attestations AS
     SELECT 'word' AS layer, w.inscription_id, w.pos, w.key, w.n_signs,
@@ -168,6 +247,10 @@ CREATE VIEW attestations AS
 
 
 class ReadingsError(Exception):
+    pass
+
+
+class AccountingError(Exception):
     pass
 
 
@@ -346,6 +429,130 @@ def load_readings(conn, signs, readings_dir=READINGS_DIR, warn=print):
     return n
 
 
+def doc_faces(doc_id, by_norm):
+    """The corpus faces a collection document id stands for.
+
+    The collection writes document ids without spaces (HT110, HT123+124); the
+    corpus writes face ids with them and often per face (HT 123+124a). An id
+    matches when only the spaces differ, or when the face continues it with
+    lowercase letters (HT110 -> HT 110a, HT 110b).
+    """
+    key = doc_id.replace(" ", "")
+    if key in by_norm:
+        return by_norm[key]
+    return sorted(iid for norm, ids in by_norm.items()
+                  if norm.startswith(key) and norm[len(key):].islower()
+                  and norm[len(key):].isalpha() for iid in ids)
+
+
+def load_accounting(conn, directory=ACCOUNTING_DIR, warn=print):
+    """Load the claims and contested questions of a scholarly collection.
+
+    The files in data/accounting/ are copied from the edition (see the README
+    there): its own paraphrase of what each scholar says about a document,
+    the questions it leaves open, and its bibliography. Every claim is kept
+    with the collection and the original scholar; its document id is resolved
+    to the corpus faces. Nothing here is a reading: no gloss, no confidence.
+    """
+    directory = Path(directory)
+    meta_path = directory / COLLECTION_JSON
+    if not meta_path.exists():
+        warn("no accounting collection at %s; none will be shown" % directory)
+        return 0
+    with open(meta_path, encoding="utf-8") as f:
+        col = json.load(f)
+    for field in ("id", "author", "title"):
+        if not col.get(field):
+            raise AccountingError("%s: %s is required" % (meta_path.name, field))
+    if conn.execute("SELECT 1 FROM collections WHERE id = ?", (col["id"],)).fetchone():
+        raise AccountingError("collection %r is already loaded" % col["id"])
+    pr = col.get("peer_reviewed")
+    conn.execute("INSERT INTO collections VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
+        col["id"], col["author"], col["title"], col.get("version"), col.get("year"),
+        col.get("date"), col.get("url"), col.get("doi"), col.get("licence"),
+        None if pr is None else int(bool(pr)), col.get("note")))
+
+    by_norm = {}
+    for (iid,) in conn.execute("SELECT id FROM inscriptions"):
+        by_norm.setdefault(iid.replace(" ", ""), []).append(iid)
+
+    n_claims = 0
+    with open(directory / ACCOUNTING_CSV, newline="", encoding="utf-8") as f:
+        for lineno, row in enumerate(csv.DictReader(f), start=2):
+            where = "%s line %d" % (ACCOUNTING_CSV, lineno)
+            doc_id = (row.get("doc_id") or "").strip()
+            author = (row.get("author") or "").strip()
+            short_ref = (row.get("short_ref") or "").strip()
+            topic = (row.get("topic") or "").strip()
+            paraphrase = (row.get("paraphrase_en") or "").strip()
+            first_hand = (row.get("first_hand") or "").strip()
+            for name, value in (("doc_id", doc_id), ("author", author), ("short_ref", short_ref),
+                                ("topic", topic), ("paraphrase_en", paraphrase),
+                                ("first_hand", first_hand)):
+                if not value:
+                    raise AccountingError("%s: %s is required" % (where, name))
+            if first_hand not in FIRST_HAND:
+                raise AccountingError("%s: first_hand %r is not one of %s"
+                                      % (where, first_hand, ", ".join(FIRST_HAND)))
+            faces = doc_faces(doc_id, by_norm)
+            if not faces:
+                raise AccountingError("%s: document %r matches no inscription" % (where, doc_id))
+            cur = conn.execute(
+                "INSERT INTO claims (collection_id, doc_id, author, short_ref, pages, via,"
+                " topic, paraphrase, first_hand, collection_point) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (col["id"], doc_id, author, short_ref,
+                 (row.get("pages") or "").strip() or None,
+                 (row.get("via") or "").strip() or None,
+                 topic, paraphrase, first_hand,
+                 (row.get("our_point") or "").strip() or None))
+            cid = cur.lastrowid
+            for iid in faces:
+                conn.execute("INSERT INTO claim_faces VALUES (?,?)", (cid, iid))
+            n_claims += 1
+
+    n_issues = 0
+    with open(directory / CONTESTED_CSV, newline="", encoding="utf-8") as f:
+        for lineno, row in enumerate(csv.DictReader(f), start=2):
+            where = "%s line %d" % (CONTESTED_CSV, lineno)
+            issue = (row.get("issue_id") or "").strip()
+            if not issue:
+                raise AccountingError("%s: issue_id is required" % where)
+            for name in ("question", "positions", "sources"):
+                if not (row.get(name) or "").strip():
+                    raise AccountingError("%s: %s is required" % (where, name))
+            if conn.execute("SELECT 1 FROM contested WHERE issue_id = ?", (issue,)).fetchone():
+                raise AccountingError("%s: duplicate issue_id %r" % (where, issue))
+            documents = (row.get("documents") or "").strip()
+            faces = []
+            for part in documents.split(";"):
+                token = part.strip().split(" ")[0] if part.strip() else ""
+                if token:
+                    faces.extend(doc_faces(token, by_norm))
+            if not faces:
+                raise AccountingError("%s: no document in %r matches an inscription"
+                                      % (where, documents))
+            conn.execute("INSERT INTO contested VALUES (?,?,?,?,?,?)",
+                         (issue, col["id"], n_issues, row["question"].strip(),
+                          row["positions"].strip(), row["sources"].strip()))
+            for iid in sorted(set(faces)):
+                conn.execute("INSERT INTO contested_faces VALUES (?,?)", (issue, iid))
+            n_issues += 1
+
+    bib_path = directory / BIBLIOGRAPHY_CSV
+    if bib_path.exists():
+        with open(bib_path, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                short = (row.get("short_ref") or "").strip()
+                if not short:
+                    continue
+                conn.execute(
+                    "INSERT INTO bibliography VALUES (?,?,?,?,?)",
+                    (col["id"], short, (row.get("full_ref") or "").strip() or None,
+                     (row.get("doi_or_url") or "").strip() or None,
+                     (row.get("licence_note") or "").strip() or None))
+    return n_claims + n_issues
+
+
 def build(db_path=DB_PATH, log=print):
     data_dir = upstream.fetch(log=log)
     signs = SignTable.load(data_dir / "signs.json")
@@ -365,7 +572,8 @@ def build(db_path=DB_PATH, log=print):
         load_corpus(conn, corpus, signs)
         load_sites(conn, warn=log)
         load_featured(conn, warn=log)
-        n = load_readings(conn, signs, warn=log)
+        load_readings(conn, signs, warn=log)
+        n_accounting = load_accounting(conn, warn=log)
         conn.commit()
     finally:
         conn.close()
@@ -374,8 +582,8 @@ def build(db_path=DB_PATH, log=print):
     conn = sqlite3.connect(str(db_path))
     counts = {t: conn.execute("SELECT count(*) FROM %s" % t).fetchone()[0]
               for t in ("inscriptions", "words", "runs", "sign_occurrences", "signs", "sources",
-                        "translations")}
+                        "readings", "translations", "claims", "contested")}
     conn.close()
-    log("built %s: %s, %d readings" % (
-        Path(db_path).name, ", ".join("%d %s" % (v, k) for k, v in counts.items()), n))
+    log("built %s: %s (%d accounting rows)" % (
+        Path(db_path).name, ", ".join("%d %s" % (v, k) for k, v in counts.items()), n_accounting))
     return db_path

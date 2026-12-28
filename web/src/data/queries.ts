@@ -5,7 +5,11 @@
 
 import type {
   BestUnderstood,
+  Claim,
+  ClaimCollection,
   Conflict,
+  ContestedData,
+  ContestedRef,
   DatabaseSummary,
   Db,
   FamousText,
@@ -256,6 +260,123 @@ function translationsFor(db: Db, id: string): Translation[] {
 }
 
 /** The most recent whole-text proposal, for the home page. */
+const CLAIM_COLLECTION_SQL = `col.id collection_id, col.author collection_author,
+  col.title collection_title, col.version collection_version, col.year collection_year,
+  col.url collection_url, col.doi collection_doi, col.licence collection_licence,
+  col.peer_reviewed collection_peer_reviewed, col.note collection_note`;
+
+function toCollection(r: Record<string, any>): ClaimCollection {
+  return {
+    id: r.collection_id,
+    author: r.collection_author,
+    title: r.collection_title,
+    version: r.collection_version ?? null,
+    year: r.collection_year ?? null,
+    url: r.collection_url ?? null,
+    doi: r.collection_doi ?? null,
+    licence: r.collection_licence ?? null,
+    peerReviewed: r.collection_peer_reviewed ?? null,
+    note: r.collection_note ?? null,
+  };
+}
+
+/**
+ * The claims a collection records about a text. Every claim carries the
+ * original scholar (shortRef, pages, via) and the collection it comes from.
+ * It is the collection's paraphrase, not a reading of this site.
+ */
+function claimsFor(db: Db, id: string): Claim[] {
+  return db
+    .all<Record<string, any>>(
+      `SELECT c.id, c.doc_id, c.author, c.short_ref, c.pages, c.via, c.topic,
+              c.paraphrase, c.first_hand, ${CLAIM_COLLECTION_SQL},
+              (SELECT count(*) FROM claim_faces f WHERE f.claim_id = c.id) faces
+         FROM claims c
+         JOIN claim_faces cf ON cf.claim_id = c.id
+         JOIN collections col ON col.id = c.collection_id
+        WHERE cf.inscription_id = ?
+        ORDER BY c.id`,
+      [id]
+    )
+    .map((r) => ({
+      id: Number(r.id),
+      docId: r.doc_id,
+      author: r.author,
+      shortRef: r.short_ref,
+      pages: r.pages ?? null,
+      via: r.via ?? null,
+      topic: r.topic,
+      paraphrase: r.paraphrase,
+      firstHand: r.first_hand,
+      faces: Number(r.faces),
+      collection: toCollection(r),
+    }));
+}
+
+/** The contested questions a collection ties to a text. */
+function contestedFor(db: Db, id: string): ContestedRef[] {
+  return db
+    .all<{ issue_id: string; question: string }>(
+      `SELECT k.issue_id, k.question
+         FROM contested k JOIN contested_faces f ON f.issue_id = k.issue_id
+        WHERE f.inscription_id = ? ORDER BY k.issue_id`,
+      [id]
+    )
+    .map((r) => ({ issueId: r.issue_id, question: r.question }));
+}
+
+/** "Montecchi 2009 p. 33" names the bibliography's "Montecchi 2009". */
+function namesRef(source: string, shortRef: string): boolean {
+  const s = source.trim();
+  if (!s.startsWith(shortRef)) return false;
+  const rest = s.slice(shortRef.length);
+  return rest === "" || /^[\s(,;]/.test(rest);
+}
+
+/**
+ * Every contested question the collections record, with the texts each one
+ * touches and the full reference for every source it names. The positions are
+ * the collection's wording, cited to the scholars it names; no side is taken.
+ */
+export function getContested(db: Db): ContestedData {
+  const issues = db.all<Record<string, any>>(
+    `SELECT k.issue_id, k.question, k.positions, k.sources, ${CLAIM_COLLECTION_SQL}
+       FROM contested k JOIN collections col ON col.id = k.collection_id
+      ORDER BY k.sort, k.issue_id`
+  );
+  const docs = db.all<{ issue_id: string; id: string; slug: string }>(
+    `SELECT f.issue_id, i.id, i.slug
+       FROM contested_faces f JOIN inscriptions i ON i.id = f.inscription_id
+      ORDER BY i.id`
+  );
+  const refs = db.all<{ collection_id: string; short_ref: string; full_ref: string | null; url: string | null }>(
+    "SELECT collection_id, short_ref, full_ref, url FROM bibliography ORDER BY short_ref"
+  );
+  const pages = textSlugs(db);
+  return {
+    route: "contested",
+    issues: issues.map((r) => ({
+      issueId: r.issue_id,
+      question: r.question,
+      positions: r.positions,
+      sources: r.sources,
+      collection: toCollection(r),
+      documents: docs
+        .filter((d) => d.issue_id === r.issue_id)
+        .map((d) => ({ id: d.id, slug: pages.has(d.slug) ? d.slug : null })),
+      references: refs
+        .filter(
+          (b) =>
+            b.collection_id === r.collection_id &&
+            String(r.sources)
+              .split(";")
+              .some((s) => namesRef(s, b.short_ref))
+        )
+        .map((b) => ({ shortRef: b.short_ref, fullRef: b.full_ref, url: b.url })),
+    })),
+  };
+}
+
 export function headlineTranslation(db: Db): Featured | null {
   const row = db.all<Record<string, any>>(
     `SELECT ${TRANSLATION_COLUMNS}, i.slug, i.id AS inscription_id, i.site, i.type
@@ -423,6 +544,8 @@ export function getTextPage(db: Db, slug: string): TextPage | null {
     scribe: row.scribe || null,
     otherFaces: otherFacesFor(db, row.id, row.parent_object),
     conflicts: conflictsFrom(row.conflicts),
+    claims: claimsFor(db, row.id),
+    contested: contestedFor(db, row.id),
     refs: { gorila: row.gorila_ref, museum: row.museum_inventory },
     images: imagesFor(db, row.id),
     lines: row.unicode_text ? tokenize(row.unicode_text, signIndex(db)) : [],
@@ -615,6 +738,12 @@ const TABLES = [
   "sources",
   "images",
   "meta",
+  "collections",
+  "claims",
+  "claim_faces",
+  "contested",
+  "contested_faces",
+  "bibliography",
 ] as const;
 
 /**

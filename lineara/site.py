@@ -151,7 +151,8 @@ CREATE INDEX images_inscription ON images(inscription_id);
 
 
 TABLES = ["meta", "signs", "sites", "featured", "words", "runs", "sign_occurrences",
-          "sources", "readings", "reading_forms", "translations"]
+          "sources", "readings", "reading_forms", "translations",
+          "collections", "claims", "claim_faces", "contested", "contested_faces", "bibliography"]
 
 
 def export(db_path=builder.DB_PATH, out=WEB_DB, log=print, images=True):

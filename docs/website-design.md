@@ -85,6 +85,7 @@ at Palaikastro." That is an honest, informative answer, not an empty state.
 /texts/io-za-2            One face: the three layers            ← the core page
 /words                    Word index, by frequency
 /words/ku-ro              One word: every attestation, all readings, similar forms
+/contested                Questions the sources leave open, with their sources
 /signs                    Sign chart: 402 signs, glyph, value, frequency
 /signs/ab57               One sign: glyph, values, where it occurs
 /sites/iouktas            One site: its texts, with a note on context
@@ -285,6 +286,26 @@ than Wikidata does — that is the expected way it improves. `load_sites`
 rejects a row with half a coordinate, an unknown `precision` or a duplicate
 name, and warns in both directions when the file and the corpus disagree
 about which sites exist.
+
+### Claims and contested questions
+
+Two tables hold what a scholarly collection says *about* documents, apart
+from this site's own readings:
+
+- `claims` — one scholar's statement about a document, paraphrased in a
+  collection, with the original author, short reference, pages and, when the
+  claim was reported second-hand, the original author (`via`). Shown on the
+  text page under "What scholars note about this text". No gloss, no
+  confidence: this is not a reading.
+- `contested` — questions the sources leave open, with the competing
+  positions and the sources that hold them, listed at `/contested/` and
+  linked from each text they touch.
+
+Attribution is two-sided and always shown: each claim carries the original
+scholar's reference and page, and the collection is cited with its author,
+title, version, DOI, licence and peer-review status wherever its claims
+appear (`CollectionCredit`). The first collection is Goi 2026, the accounting
+edition (`data/accounting/`).
 
 ## Typography and the three token types
 
