@@ -45,6 +45,7 @@ function routes() {
     "/",
     "/about/",
     "/database/",
+    "/contested/",
     "/texts/",
     ...texts.map((t) => `/texts/${t.slug}/`),
     "/words/",

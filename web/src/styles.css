@@ -702,6 +702,37 @@ button.linkish {
   margin-top: 0.3rem;
 }
 
+/* Claims from a scholarly collection: paraphrase, then both credits. */
+.claim-list {
+  list-style: none;
+  padding: 0;
+}
+.claim-list li {
+  padding: 0.5rem 0 0.5rem 1rem;
+  border-left: 3px solid var(--rule);
+  margin-bottom: 0.75rem;
+}
+.claim-list li p {
+  margin: 0;
+}
+.claim-list .attribution {
+  margin-top: 0.25rem;
+}
+.contested-link {
+  margin-top: 1rem;
+}
+
+/* The contested questions: one block each, the positions in the collection's own wording. */
+.contested-page .issue {
+  margin-top: 2rem;
+}
+.contested-page .issue .attribution {
+  margin: 0.25rem 0;
+}
+.contested-page .issue details {
+  margin-top: 0.5rem;
+}
+
 /* The curated texts on the home page: a name, where it is from, and why. */
 .famous {
   list-style: none;

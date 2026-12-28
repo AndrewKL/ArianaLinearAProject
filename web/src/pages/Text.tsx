@@ -1,7 +1,17 @@
 import { useCallback, useState } from "react";
+import { CollectionCredit } from "../components/CollectionCredit";
 import { ReadingRow } from "../components/ReadingRow";
 import type { WordReport } from "../data/explore";
-import type { Conflict, Image, Place, TextData, Token, Word } from "../data/types";
+import type {
+  Claim,
+  ContestedRef,
+  Conflict,
+  Image,
+  Place,
+  TextData,
+  Token,
+  Word,
+} from "../data/types";
 
 /**
  * One sign, stacked: glyph above its conventional value. This is the
@@ -324,6 +334,68 @@ function Conflicts({ conflicts }: { conflicts: Conflict[] }) {
   );
 }
 
+/** A claim's credit: the scholar and page, then the collection's own flags. */
+function claimCredit(c: Claim): string {
+  let credit = c.shortRef + (c.pages ? `, ${c.pages}` : "");
+  if (c.via) credit += ` (via ${c.via})`;
+  const flags = [c.topic];
+  if (c.firstHand === "no") flags.push("second-hand");
+  if (c.firstHand === "ours") flags.push("the collection's own observation");
+  return `${credit} · ${flags.join(" · ")}`;
+}
+
+/**
+ * What scholars claim about this text, in the paraphrase of the collection
+ * that gathers their statements. Each claim carries the original scholar's
+ * reference and page and the collection's full citation; the claims are not
+ * this site's, and are no reading: no gloss is given and no confidence.
+ */
+function Claims({ claims, contested }: { claims: Claim[]; contested: ContestedRef[] }) {
+  if (claims.length === 0 && contested.length === 0) return null;
+  const base = import.meta.env.BASE_URL;
+  const collection = claims[0]?.collection ?? null;
+  const spansFaces = claims.some((c) => c.faces > 1);
+  return (
+    <section className="claims">
+      {claims.length > 0 && collection && (
+        <>
+          <h2>What scholars note about this text</h2>
+          <p className="layer-note">
+            {claims.length} {claims.length === 1 ? "claim" : "claims"}, paraphrased in{" "}
+            <CollectionCredit collection={collection} />. Each names the scholar who made it (or,
+            where the edition flags its own observation, the collection itself); neither the claims
+            nor their paraphrase are this site&rsquo;s.
+          </p>
+          {spansFaces && (
+            <p className="layer-note">
+              The claims are made about the document as a whole, not about one face of it.
+            </p>
+          )}
+          <ul className="claim-list">
+            {claims.map((claim) => (
+              <li key={claim.id}>
+                <p>{claim.paraphrase}</p>
+                <p className="attribution">— {claimCredit(claim)}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {contested.length > 0 && (
+        <p className="contested-link">
+          Contested questions about this text:{" "}
+          {contested.map((issue, i) => (
+            <span key={issue.issueId}>
+              {i > 0 && " · "}
+              <a href={`${base}contested/#${issue.issueId}`}>{issue.question}</a>
+            </span>
+          ))}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function Text({ data }: { data: TextData }) {
   const t = data.text;
   const base = import.meta.env.BASE_URL;
@@ -396,6 +468,8 @@ export function Text({ data }: { data: TextData }) {
       </section>
 
       <Conflicts conflicts={t.conflicts} />
+
+      <Claims claims={t.claims} contested={t.contested} />
 
       {t.translations.length > 0 && (
         <section>

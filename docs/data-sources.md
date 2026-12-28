@@ -18,6 +18,7 @@ every build and is the one to trust if they drift.
 | Di Mino grammar PDF | one claim tested (`*301`) | **supplied by Andrew**, kept locally, gitignored | not recorded |
 | Younger's lexicon | the standard free reference | **unreachable** | n/a |
 | GORILA, RILA, SigLA site | the primary publications | **not obtainable** | copyright / CC BY-NC-SA |
+| Goi 2026, accounting edition | 958 claims, 8 contested questions, 32 references | **copied** into `data/accounting/` | CC BY 4.0, not peer-reviewed |
 
 ## Downloaded
 
@@ -89,6 +90,26 @@ and 134 of 1,740 word instances (7.7%).
 | `ht-31-vessels.json` | the layout of tablet HT 31, checked against this database | none |
 | `salgarella-2025.json` | Salgarella's analysis of the libation formula (CUP 2025, Table 6, p. 46), the one peer-reviewed source | none; encoded from Andrew's notes on his own copy. **Footnote 74 is unchecked** |
 | `schumann-2026.json` | Schümann's preprint on IO Za 2 (Zenodo, CC BY 4.0) | Zenodo metadata page and an Arkeonews report; **the preprint itself was not read in full** |
+
+## A third-party collection: the accounting edition (Goi 2026)
+
+`data/accounting/` holds three files copied unmodified from Gabriele Goi,
+*An accounting edition of the Linear A administrative documents*, v0.3
+(preview), December 2026 (DOI <https://doi.org/10.5281/zenodo.25114361>):
+`claims.csv` (958 statements scholars make about documents, each paraphrased
+in English with author, short reference, pages and, where reported
+second-hand, the original author), `contested.csv` (8 open questions with
+their competing positions) and `sources.csv` (the full reference for each
+short name it cites). **CC BY 4.0**, not peer-reviewed; the edition's
+`sigla_cc-by-nc-sa/` files are not taken. `collection.json` beside them is
+ours: the citation shown with every claim.
+
+`lineara/build.py: load_accounting()` loads them into the `collections`,
+`claims`, `claim_faces`, `contested`, `contested_faces` and `bibliography`
+tables, resolving each document id (`HT110`) to the corpus faces it covers
+(`HT 110a`, `HT 110b`). Every claim is shown with the original scholar and the
+collection; the edition's typologies, totals and author counts are not used.
+See `data/accounting/README.md`.
 
 ## Supplied by Andrew
 

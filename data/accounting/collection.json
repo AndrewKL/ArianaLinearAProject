@@ -1,0 +1,13 @@
+{
+  "id": "goi-2026-accounting",
+  "author": "Gabriele Goi",
+  "title": "An accounting edition of the Linear A administrative documents",
+  "version": "0.3",
+  "year": 2026,
+  "date": "2026-12",
+  "url": "https://doi.org/10.5281/zenodo.25114361",
+  "doi": "10.5281/zenodo.25114361",
+  "licence": "CC BY 4.0",
+  "peer_reviewed": false,
+  "note": "Preview edition. Its own tables, counts and English paraphrases are CC BY 4.0; the files under its sigla_cc-by-nc-sa/ folder (not copied here) are CC BY-NC-SA 4.0. It adds no interpretation of its own beyond the arithmetic and translates no Minoan word."
+}

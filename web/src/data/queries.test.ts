@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bestUnderstoodTablet, famousTexts, getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
+import { bestUnderstoodTablet, famousTexts, getContested, getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
 import { openDatabase } from "./node.ts";
 import { getGlossary, getWordPage } from "./words.ts";
 import { wordSlugs } from "./queries.ts";
@@ -208,4 +208,54 @@ test("the database summary counts itself rather than being told", { skip: !haveD
     assert.ok(!row.label.includes("-20"), `${row.label} looks like an id, not a label`);
   }
   assert.ok(s.sites.located > 0 && s.sites.located <= s.sites.total);
+});
+
+test("claims on a text name both the scholar and the collection", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const slug = (id: string) =>
+    db.all<{ slug: string }>("SELECT slug FROM inscriptions WHERE id = ?", [id])[0].slug;
+
+  const ht13 = getTextPage(db, slug("HT 13"));
+  assert.ok(ht13 && ht13.claims.length > 0, "HT 13 should carry claims from the accounting edition");
+  for (const c of ht13.claims) {
+    assert.ok(c.shortRef && c.author && c.paraphrase && c.topic, "the claim is attributed to its scholar");
+    assert.ok(c.collection.id && c.collection.author && c.collection.title, "the collection is named");
+    assert.ok(c.collection.doi === "10.5281/zenodo.25114361", "the collection carries its DOI");
+    assert.equal(c.collection.peerReviewed, 0, "the collection is marked not peer-reviewed");
+    assert.ok(c.firstHand === "yes" || c.firstHand === "no" || c.firstHand === "ours");
+    assert.ok(c.faces >= 1);
+  }
+
+  // A document covering several faces puts its claims on each face.
+  const ht110a = getTextPage(db, slug("HT 110a"));
+  assert.ok(ht110a && ht110a.claims.length > 0, "HT 110a should share the claims of document HT110");
+  assert.ok(ht110a.claims.every((c) => c.faces >= 2), "the claims say they span faces");
+
+  // A second-hand credit is kept where the collection gives one.
+  const viaRow = db.all<{ inscription_id: string }>(
+    "SELECT inscription_id FROM claim_faces f JOIN claims c ON c.id = f.claim_id WHERE c.via IS NOT NULL LIMIT 1"
+  )[0];
+  const withVia = getTextPage(db, slug(viaRow.inscription_id));
+  assert.ok(withVia && withVia.claims.some((c) => c.via), "a via credit should reach the page");
+});
+
+test("contested questions carry their positions, texts and collection", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const data = getContested(db);
+  assert.ok(data.issues.length >= 8, "the accounting edition records eight open questions");
+  for (const issue of data.issues) {
+    assert.ok(issue.question && issue.positions && issue.sources, issue.issueId);
+    assert.ok(issue.collection.doi && issue.collection.author, "the collection is cited");
+    assert.ok(issue.documents.length > 0, `${issue.issueId} names no text`);
+  }
+  const b = data.issues.find((i) => i.issueId === "B_value");
+  assert.ok(b, "B_value should be listed");
+  assert.ok(b.positions.includes("Montecchi 2013") && b.positions.includes("Schrijver 2014"));
+  assert.ok(b.documents.some((d) => d.id === "KH 7"), "KH 7 should be one of the texts");
+  assert.ok(b.references.some((r) => r.shortRef === "Schrijver 2014" && r.fullRef), "full references should resolve");
+
+  // A text page points at the contested question that names it.
+  const slug = db.all<{ slug: string }>("SELECT slug FROM inscriptions WHERE id = 'HT 13'")[0].slug;
+  const page = getTextPage(db, slug);
+  assert.ok(page && page.contested.some((c) => c.issueId === "HT13_J"));
 });

@@ -182,6 +182,7 @@ matching. U+1076C–U+1076F are lineara.xyz's own assignments for signs
 | `signs` | 402 signs: glyph, code point, conventional value, category, logogram label |
 | `sources`, `readings`, `reading_forms` | Who proposed what, for which forms |
 | `attestations` (view) | `words` ∪ `runs` with site, type and period |
+| `collections`, `claims`, `claim_faces`, `contested`, `contested_faces`, `bibliography` | What a scholarly collection says *about* documents: Goi 2026, the accounting edition (`data/accounting/`, CC BY 4.0). Each claim keeps the original author, page and collection; not a reading |
 
 ## Adding readings
 
@@ -231,6 +232,19 @@ The seed files include:
 - `readings/salgarella-2025.json`: Salgarella's analysis of the libation
   formula as verb, dedicant and object, from a peer-reviewed book. The glosses
   are still marked speculative: the rating is of the claim, not the source.
+
+## Claims from a scholarly collection
+
+`data/accounting/` holds the claims and contested questions of Gabriele Goi's
+*An accounting edition of the Linear A administrative documents* (v0.3, 2026,
+DOI 10.5281/zenodo.25114361, CC BY 4.0, not peer-reviewed): 958 scholars'
+statements about 290 documents, paraphrased in the collection, and 8 open
+questions with their competing positions. `lineara/build.py: load_accounting()`
+validates and loads them. Every claim is shown with **both** attributions —
+the scholar (`short_ref`, `pages`, and `via` where reported second-hand) and
+the collection, cited in full with its DOI and licence. The edition's
+typologies, totals and author counts are not used. See
+`data/accounting/README.md` and `docs/data-sources.md`.
 
 ## Data sources and licences
 

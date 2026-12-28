@@ -22,6 +22,12 @@ const WHAT: Record<string, string> = {
   sources: "who proposed what, and whether it was peer-reviewed",
   images: "facsimile drawings and photographs, where they are published",
   meta: "provenance: which upstream commit this was built from",
+  collections: "scholarly collections the claims are taken from, as cited",
+  claims: "scholars' statements about a document, paraphrased in a collection; each keeps the original author and the collection",
+  claim_faces: "the corpus faces each claim's document covers",
+  contested: "questions the sources leave open, with the competing positions and their sources",
+  contested_faces: "the texts each contested question touches",
+  bibliography: "full references for the short names the collection cites",
 };
 
 function pct(part: number, whole: number) {

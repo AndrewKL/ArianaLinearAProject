@@ -79,6 +79,10 @@ export interface TextPage {
   otherFaces: { object: string; faces: { id: string; slug: string | null }[] } | null;
   /** Places where the upstream sources disagree and nothing has been decided. */
   conflicts: Conflict[];
+  /** Scholars' claims about this text's document, as a collection paraphrases them. */
+  claims: Claim[];
+  /** Contested questions the collection ties to this text. */
+  contested: ContestedRef[];
   refs: { gorila: string | null; museum: string | null };
   images: Image[];
   lines: { n: number; tokens: Token[] }[];
@@ -126,6 +130,73 @@ export interface Featured extends Translation {
   inscriptionId: string;
   site: string | null;
   type: string | null;
+}
+
+/**
+ * A scholarly collection that claims or contested questions come from. It is
+ * cited with its DOI, version, licence and peer-review status wherever its
+ * material is shown: the collection's credit is not optional.
+ */
+export interface ClaimCollection {
+  id: string;
+  author: string;
+  title: string;
+  version: string | null;
+  year: number | null;
+  url: string | null;
+  doi: string | null;
+  licence: string | null;
+  peerReviewed: number | null;
+  note: string | null;
+}
+
+/**
+ * One scholar's statement about a document, in the paraphrase of a collection
+ * that gathers such statements. It is not a reading: the collection assigns no
+ * gloss and no confidence. Both attributions are kept — the original scholar
+ * (`shortRef`, `pages`, `via`) and the collection it was taken from.
+ */
+export interface Claim {
+  id: number;
+  /** The collection's document id (HT110), which may cover more than one face. */
+  docId: string;
+  author: string;
+  shortRef: string;
+  pages: string | null;
+  /** The original author, where the claim is reported second-hand. */
+  via: string | null;
+  topic: string;
+  paraphrase: string;
+  firstHand: "yes" | "no" | "ours";
+  /** How many corpus faces the document covers; more than one spans faces. */
+  faces: number;
+  collection: ClaimCollection;
+}
+
+/** What a text page needs to point at a contested question about it. */
+export interface ContestedRef {
+  issueId: string;
+  question: string;
+}
+
+/**
+ * A question the sources leave open, as a collection records it: the competing
+ * positions in the collection's own wording, with the scholars it cites, and
+ * the texts it touches. The site picks no side.
+ */
+export interface ContestedIssue {
+  issueId: string;
+  question: string;
+  positions: string;
+  sources: string;
+  collection: ClaimCollection;
+  documents: { id: string; slug: string | null }[];
+  references: { shortRef: string; fullRef: string | null; url: string | null }[];
+}
+
+export interface ContestedData {
+  route: "contested";
+  issues: ContestedIssue[];
 }
 
 export interface Stats {
@@ -250,6 +321,7 @@ export type PageData =
   | AboutData
   | DatabaseSummary
   | TextIndexData
+  | ContestedData
   | NotFoundData;
 
 /** One row of the database summary: a table and how much is in it. */
