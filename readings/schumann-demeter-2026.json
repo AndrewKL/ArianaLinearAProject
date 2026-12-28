@@ -1,0 +1,37 @@
+{
+  "source": {
+    "id": "schumann-demeter-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-05-30",
+    "title": "The Evolution of Demeter in Pre-Mycenaean Ritual Scripts: A Linguistic Analysis of Linear A Inscriptions AR Zf 1, AR Zf 2 and KY Za 2",
+    "url": "https://doi.org/10.5281/zenodo.20465233",
+    "label": "Schümann 2026 (Demeter)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v1.3 (Zenodo PDF)",
+    "notes": "Zenodo preprint v1.3, CC BY 4.0, no peer review indicated. Analyses two theonyms, not a whole text: I-DA-MA-TE as 'Ida-Mother' (MA-TE compared with the Indo-European word for 'mother') and DA-MA-TE as its reduced form, on the way to the classical Demeter. The wider Pelasgian and Thera-eruption narrative in the paper is not encoded. Check the preprint before citing."
+  },
+  "readings": [
+    {
+      "form": "i-da-ma-te",
+      "source_form": "I-DA-MA-TE",
+      "gloss": "Ida-Mother",
+      "kind": "theonym",
+      "confidence": "speculative",
+      "proposed_on": "AR Zf 1",
+      "basis": "Compound of the mountain name Ida and MA-TE 'Mother', compared with PIE *méh₂tēr and Latvian māte.",
+      "notes": "Attested on AR Zf 1 and AR Zf 2 (the second damaged). The Demeter connection is older than this paper; the exact analysis is the author's."
+    },
+    {
+      "form": "da-ma-te",
+      "source_form": "DA-MA-TE",
+      "gloss": "Demeter (reduced form of I-DA-MA-TE)",
+      "kind": "theonym",
+      "confidence": "speculative",
+      "proposed_on": "KY Za 2",
+      "basis": "Taken as the later, reduced form of I-DA-MA-TE with the initial element lost, as in JA- / A- alternations.",
+      "notes": "Attested on KY Za 2."
+    }
+  ]
+}

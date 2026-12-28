@@ -1,0 +1,54 @@
+{
+  "source": {
+    "id": "schumann-prza1-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-05-26",
+    "title": "The Linear A inscription PRZa 1 – Grammatical and semantic analysis of a libation inscription",
+    "url": "https://doi.org/10.5281/zenodo.20402781",
+    "label": "Schümann 2026 (PR Za 1)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v2.5 (Zenodo PDF)",
+    "notes": "Zenodo preprint v2.5, CC BY 4.0, no peer review indicated. Treats the three inscribed sides as separate ritual-semantic units rather than a sentence; the glosses rest on the author's own value for AB013 (ŽA, conventionally ME) and on comparison with Luwian, Old Lithuanian and other Indo-European languages. Check the preprint before citing."
+  },
+  "translations": [
+    {
+      "inscription": "PR Za 1",
+      "text": "For the sacred lamentation — Sitia — tears.",
+      "notes": "The author's idiomatic rendering; literally 'Sacred lamentation | Sitia | tears'. Reads the three inscribed sides as separate units, not a sentence, and depends on reading AB013 as ŽA (the author's own value). Linear A is undeciphered: this is one proposal, not a translation of record."
+    }
+  ],
+  "readings": [
+    {
+      "form": "ta-na-su-te-ke",
+      "source_form": "TA-NA-SU-TE-KE",
+      "gloss": "sacred lamentation",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "PR Za 1",
+      "basis": "Side A; segmented TA-NA 'holy, sacred' + SU-TE-KE 'lamentation'.",
+      "notes": "TA-NA compared with Luwian tāna- 'sanctified, inviolable'; SU-TE-KE compared with Old Lithuanian steigti 'to lament, wail, weep'."
+    },
+    {
+      "form": "se-to-i-ja",
+      "source_form": "SE-TO-I-JA",
+      "gloss": "Sitia",
+      "kind": "toponym",
+      "confidence": "speculative",
+      "proposed_on": "PR Za 1",
+      "basis": "Side B; identified with Sitia, the place name also attested in Linear B.",
+      "notes": "Treated as a non-Indo-European toponym preserved in both scripts."
+    },
+    {
+      "form": "a-sa-sa-*802-me",
+      "source_form": "A-SA-SA-RA-ŽA",
+      "gloss": "tears",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "PR Za 1",
+      "basis": "Side C; taken as an accusative plural belonging with the lamentation vocabulary of IO Za 2.",
+      "notes": "The corpus reads the last two signs as *802 and ME; the author writes RA and reads AB013 as ŽA (his own value). Compared with PIE *dakru- 'tear'."
+    }
+  ]
+}

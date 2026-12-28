@@ -1,0 +1,84 @@
+{
+  "source": {
+    "id": "schumann-tlza1-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-06-15",
+    "title": "The Linear A Inscription TL Za 1 – Ritual Lamentation and Libation in Bronze Age Crete",
+    "url": "https://doi.org/10.5281/zenodo.20698245",
+    "label": "Schümann 2026 (TL Za 1)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v1.1 (Zenodo PDF)",
+    "notes": "Zenodo preprint v1.1, CC BY 4.0, no peer review indicated. The glosses rest on the author's own phonetic values for signs A301 (JO) and AB013 (ŽA, conventionally ME) and on comparison with Old Lithuanian and other Indo-European languages, with no independent test against other inscriptions. Check the preprint before citing."
+  },
+  "translations": [
+    {
+      "inscription": "TL Za 1",
+      "text": "Father of the Bull-Contest (and) of the Goats, weep the tears, that the libation offering may flow in streams!",
+      "notes": "Depends on reading A301 as JO and AB013 as ŽA (the author's own values) and on restoring [NA-SI] and [TE] at the damaged end of the text. Linear A is undeciphered: this is one proposal, not a translation of record."
+    }
+  ],
+  "readings": [
+    {
+      "form": "a-ta-i-*301-wa-ja",
+      "source_form": "A-TA-I-JO-WA-JA",
+      "gloss": "Father of the Bull-Contest",
+      "kind": "epithet",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Divine title opening the invocation; segmented A-TA + I + JO-WA-JA.",
+      "notes": "Reads sign *301 as JO (the author's own value; *301 has no agreed value) and *301-wa-ja as 'Bull-Contest', compared with Old Lithuanian vaikýti 'to drive, pursue'."
+    },
+    {
+      "form": "o-su-qa-re",
+      "source_form": "O-SU-QA-RE",
+      "gloss": "(and) of the Goats",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Nominal specification following the divine title.",
+      "notes": "Compared with Old Lithuanian ožỹs 'billy goat', ožkà 'goat'."
+    },
+    {
+      "form": "ja-sa-sa-ra-me",
+      "source_form": "JA-SA-SA-RA-ŽA",
+      "gloss": "the tears",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Direct object of U-NA-KA-NA[-SI] 'weep!'.",
+      "notes": "Reads AB013 (conventionally ME) as ŽA, the author's own value, and -ŽA as an accusative plural. Compared with Old Lithuanian ašarà 'tear'."
+    },
+    {
+      "form": "u-na-ka-na",
+      "source_form": "U-NA-KA-NA[-SI]",
+      "gloss": "weep!",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Imperative governing JA-SA-SA-RA-ŽA; compared with Old Lithuanian uñkšti 'to lament, groan, weep'.",
+      "notes": "The author restores [SI] at the damaged end of the word; the corpus prints U-NA-KA-NA without it."
+    },
+    {
+      "form": "i-pi-na-ma",
+      "source_form": "I-PI-NA-MA",
+      "gloss": "the libation offering",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Fixed element of the libation formula, following the imperative.",
+      "notes": "Segmented I- + PI + NA + MA; PI compared with Luwian piya- 'to give, offer' and -MA taken as a first-person 'of me'."
+    },
+    {
+      "form": "si-ru-te",
+      "source_form": "SI-RU-TE",
+      "gloss": "may it flow in streams",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "TL Za 1",
+      "basis": "Concluding wish of the formula; SI-RU compared with Old Lithuanian srúti 'to flow, stream' and -TE with the wish particle te.",
+      "notes": "Optative-like form expressing the desired outcome of the rite."
+    }
+  ]
+}

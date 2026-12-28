@@ -1,0 +1,84 @@
+{
+  "source": {
+    "id": "schumann-zazb3-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-05-25",
+    "title": "The Linear A Inscription ZA Zb 3 – Wine from the Fields of Zakros",
+    "url": "https://doi.org/10.5281/zenodo.20371447",
+    "label": "Schümann 2026 (ZA Zb 3)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v1.5 (Zenodo PDF)",
+    "notes": "Zenodo preprint v1.5, CC BY 4.0, no peer review indicated. Reads *301 as JO (the author's own value) and takes the text as an Indo-European clause (a reduplicated perfect in DI-DI-KA-SE, a first-person copula A-SA-MU-NE A-SE), with comparisons mainly from Old Lithuanian. Check the preprint before citing."
+  },
+  "translations": [
+    {
+      "inscription": "ZA Zb 3",
+      "text": "I am 32 (units of) wine from the fields of Zakros, consecrated to the Father who has given the bulls.",
+      "notes": "Depends on reading *301 as JO (the author's own value) and on the first-person analysis of A-SA-MU-NE A-SE and the perfect DI-DI-KA-SE. Linear A is undeciphered: this is one proposal, not a translation of record."
+    }
+  ],
+  "readings": [
+    {
+      "form": "di-di-ka-se",
+      "source_form": "DI-DI-KA-SE",
+      "gloss": "has given",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "ZA Zb 3",
+      "basis": "Reduplicated perfect, compared with PIE *deh₃- 'to give' and Greek δέδωκε.",
+      "notes": "The object is the following phrase in the analysis; the word order and morphology are the author's own."
+    },
+    {
+      "form": "a-sa-mu-ne",
+      "source_form": "A-SA-MU-NE",
+      "gloss": "I am",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "ZA Zb 3",
+      "basis": "1st singular present of 'to be', compared with PIE *h₁es-mi.",
+      "notes": "The final -NE is taken as a particle, not a personal ending."
+    },
+    {
+      "form": "a-se",
+      "source_form": "A-SE",
+      "gloss": "I",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "ZA Zb 3",
+      "basis": "Independent 1st singular pronoun following the copula; compared with PIE *éǵh₂.",
+      "notes": "Together with A-SA-MU-NE: 'I am'."
+    },
+    {
+      "form": "a-ta-i-*301-de-ka",
+      "source_form": "A-TA-I-JO-DE-KA",
+      "gloss": "Father who has given the bulls",
+      "kind": "epithet",
+      "confidence": "speculative",
+      "proposed_on": "ZA Zb 3",
+      "basis": "Recipient phrase, segmented A-TA 'Father' + I (relational particle) + JO-DE-KA.",
+      "notes": "Reads *301 as JO and DE-KA as a finite perfective 'has given'."
+    },
+    {
+      "form": "a-re-pi-re-na",
+      "source_form": "A-RE-PI-RE-NA",
+      "gloss": "from the fields",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "ZA Zb 3",
+      "basis": "arpi- 'field' + -RE plural + -NA ablative; compared with PIE *h₂erh₃- and Hittite arpa-, Luwian arpi-.",
+      "notes": ""
+    },
+    {
+      "form": "ti-ti-ku",
+      "source_form": "TI-TI-KU",
+      "gloss": "Zakros",
+      "kind": "toponym",
+      "confidence": "speculative",
+      "proposed_on": "ZA Zb 3",
+      "basis": "Toponym in the ablative phrase, identified with Zakros (also I-TI-TI-KU-NI on HT 96a).",
+      "notes": ""
+    }
+  ]
+}

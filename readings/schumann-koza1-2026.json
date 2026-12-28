@@ -1,0 +1,94 @@
+{
+  "source": {
+    "id": "schumann-koza1-2026",
+    "author": "Michael Schümann",
+    "year": 2026,
+    "date": "2026-06-15",
+    "title": "The Linear A Inscription KO Za 1 - A Libation Inscription from the Peak Sanctuary of Kophinas",
+    "url": "https://doi.org/10.5281/zenodo.20697918",
+    "label": "Schümann 2026 (KO Za 1)",
+    "kind": "preprint",
+    "peer_reviewed": false,
+    "reported_by": "read from the preprint, v1.0 (Zenodo PDF)",
+    "notes": "Zenodo preprint v1.0, CC BY 4.0, no peer review indicated. The glosses rest on the author's own phonetic values for signs A301 (JO) and *314 (BA) and on comparison with Old Lithuanian and other Indo-European languages, with no independent test against other inscriptions. The corpus holds the text of this inscription under the id KOZ a1. Check the preprint before citing."
+  },
+  "translations": [
+    {
+      "inscription": "KOZ a1",
+      "text": "Turian Father of the Bull-Contest in the cave of Ida, weep, so that the libation offering may flow in streams!",
+      "notes": "Depends on reading A301 as JO and *314 as BA (the author's own values) and on the gloss TU-RU-SA 'Turian' for a hapax. Linear A is undeciphered: this is one proposal, not a translation of record."
+    }
+  ],
+  "readings": [
+    {
+      "form": "a-ta-i-*301-wa-ja",
+      "source_form": "A-TA-I-JO-WA-JA",
+      "gloss": "Father of the Bull-Contest",
+      "kind": "epithet",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Divine title opening the invocation; analysed as in the author's TL Za 1 study (DOI 10.5281/zenodo.20697538, concept DOI).",
+      "notes": "Reads sign *301 as JO (the author's own value; *301 has no agreed value)."
+    },
+    {
+      "form": "tu-ru-sa",
+      "source_form": "TU-RU-SA",
+      "gloss": "Turian",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Adjectival derivative in -SA modifying the divine title; a hapax, provisionally translated.",
+      "notes": ""
+    },
+    {
+      "form": "du-*314-re",
+      "source_form": "DU-BA-RE",
+      "gloss": "the cave",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Compared with Lithuanian dùbė 'pit, hollow' and related Balto-Slavic words for hollows and caves.",
+      "notes": "Presupposes reading sign *314 as BA (the author's own value; the corpus prints *314)."
+    },
+    {
+      "form": "i-da-a",
+      "source_form": "I-DA-A",
+      "gloss": "of Ida",
+      "kind": "toponym",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Particle I- of origin before the mountain name Ida; final -A taken to avoid hiatus.",
+      "notes": ""
+    },
+    {
+      "form": "u-na-ka-na-si",
+      "source_form": "U-NA-KA-NA-SI",
+      "gloss": "weep!",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Imperative of ritual lamentation; compared with Old Lithuanian uñkšti 'to lament, groan, weep'.",
+      "notes": "Same gloss as in the author's TL Za 1 study."
+    },
+    {
+      "form": "i-pi-na-ma",
+      "source_form": "I-PI-NA-MA",
+      "gloss": "the libation offering",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Fixed element of the libation formula; segmented I + PI + NA + MA, PI compared with Luwian piya- 'to give, offer'.",
+      "notes": ""
+    },
+    {
+      "form": "si-ru-te",
+      "source_form": "SI-RU-TE",
+      "gloss": "may it flow in streams",
+      "kind": "lexical",
+      "confidence": "speculative",
+      "proposed_on": "KOZ a1",
+      "basis": "Concluding optative-like wish; SI-RU compared with Old Lithuanian srúti 'to flow, stream', -TE with the particle te.",
+      "notes": ""
+    }
+  ]
+}
