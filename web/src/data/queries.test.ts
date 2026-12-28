@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bestUnderstoodTablet, famousTexts, getContested, getDatabaseSummary, getTextIndex, getTextPage, mapUrl, placeFor } from "./queries.ts";
+import { bestUnderstoodTablet, famousTexts, getContested, getDatabaseSummary, getTextIndex, getTextPage, headlineTranslation, mapUrl, placeFor } from "./queries.ts";
 import { openDatabase } from "./node.ts";
 import { getGlossary, getWordPage } from "./words.ts";
 import { wordSlugs } from "./queries.ts";
@@ -132,6 +132,20 @@ test("every famous text has a page, however short it is", { skip: !haveDb }, () 
     assert.ok(listed.has(text.slug), `${text.id} is featured but has no page`);
   }
   assert.ok(famous.some((t) => t.id === "AR Zf 1"));
+});
+
+test("the home page leads with a translation of a curated text", { skip: !haveDb }, () => {
+  const db = openDatabase(DB);
+  const item = headlineTranslation(db);
+  assert.ok(item);
+  const curated = new Set(famousTexts(db).map((t) => t.id));
+  assert.ok(curated.has(item.inscriptionId), `${item.inscriptionId} is not a featured text`);
+  // A translation of a text outside the curated list stays on its text page
+  // and in the database; it must not be promoted to the home page.
+  const outside = db.all<{ inscription_id: string }>(
+    "SELECT t.inscription_id FROM translations t LEFT JOIN featured f ON f.inscription_id = t.inscription_id WHERE f.inscription_id IS NULL"
+  );
+  for (const row of outside) assert.notEqual(item.inscriptionId, row.inscription_id);
 });
 
 test("a word page gathers every meaning and every place", { skip: !haveDb }, () => {
